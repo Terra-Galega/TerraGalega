@@ -75,11 +75,13 @@ Toda acción que modifica datos se confirma con un botón antes de ejecutarse. L
 
 ## Arquitectura
 
-```
-Web (Angular) ─┐
-App (Android) ─┼──► API REST (Spring Boot) ──► PostgreSQL
-WhatsApp ──────┘           │
-                           └──► Stripe · Gemini · Google · Brevo · Meta WhatsApp
+```mermaid
+flowchart LR
+    W[Web<br/>Angular] --> API
+    M[App móvil<br/>Android] --> API
+    WA[WhatsApp] --> API
+    API[API REST<br/>Spring Boot] --> DB[(PostgreSQL)]
+    API --> EXT[Stripe · Gemini · Google · Brevo · Meta WhatsApp]
 ```
 
 - Un solo backend atiende los tres canales con las mismas reglas de negocio.
@@ -161,7 +163,32 @@ La web está disponible en **español, inglés y catalán**, con modo claro y os
 
 ## Estructura del repositorio
 
-| Rama | Contenido |
-|---|---|
-| `backend` | API REST en Spring Boot (`demo/`), con `Dockerfile` y `docker-compose.yml` |
-|
+```
+TerraGalega/
+├── backend/      API REST en Spring Boot (demo/), con Dockerfile y docker-compose.yml
+├── frontend/     Aplicación web en Angular, con Dockerfile y nginx
+├── mobile/       Aplicación Android en Kotlin para clientes, meseros y domiciliarios
+└── web-legacy/   Primera versión de la página en HTML, CSS y JavaScript
+```
+
+Cada carpeta conserva el historial completo de commits de la rama de la que proviene. Las ramas originales (`backend`, `frontend`, `mobile-implementation` y demás) se mantienen en el repositorio como respaldo.
+
+## Cómo ejecutarlo
+
+**Backend**
+
+```bash
+cd backend/demo
+docker compose up -d      # PostgreSQL y servidor de correo de prueba
+./mvnw spring-boot:run
+```
+
+**Frontend**
+
+```bash
+cd frontend
+npm ci
+npm start                 # http://localhost:4200
+```
+
+**App móvil:** abrir la carpeta `mobile/` en Android Studio y ejecutar la configuración `app`.

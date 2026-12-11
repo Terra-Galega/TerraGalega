@@ -1,0 +1,29 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.angular/
+target/
+build/
+.gradle/
+*.class
+
+# Bases de datos locales y logs
+*.mv.db
+*.trace.db
+*.log
+
+# Configuración local y secretos
+.env
+.env.*
+local.properties
+
+# IDEs y herramientas
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.claude/
+.cursor/
+.github/modernize/
+CLAUDE.md
+AGENTS.md
