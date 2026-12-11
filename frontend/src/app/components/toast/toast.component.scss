@@ -1,0 +1,58 @@
+// Entrada tipo popup: el aviso sube, crece un poco más de su tamaño y se asienta.
+// El icono hace un pequeño rebote justo después. Se desactiva si el usuario prefiere menos movimiento.
+.toast {
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  animation: toast-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.toast-icon {
+  animation: toast-icon-pop 0.45s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes toast-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(0.82);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1.04);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toast-icon-pop {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast-icon {
+    animation: none;
+  }
+}
+
+/* Botón de acción del aviso ("Ver carrito") */
+.toast-action {
+  transition: background-color 0.2s;
+}
+
+.toast-action:hover {
+  background-color: rgba(178, 87, 31, 0.08);
+}
+
+:host-context(html[data-theme='dark']) .toast-action:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}

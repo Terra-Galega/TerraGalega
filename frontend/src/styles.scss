@@ -1,0 +1,2106 @@
+@use "sass:list";
+
+// Las fuentes de Google se cargan desde index.html (con preconnect), no con @import:
+// un @import dentro del CSS bloquea el pintado hasta descargarse.
+
+
+// El scroll es inmediato: al cambiar de página no debe verse "bajar" o "subir" animado.
+// Los desplazamientos que sí deben ser suaves piden behavior: 'smooth' por código.
+html {
+  scroll-behavior: auto;
+}
+
+// Color de la página y del texto
+body {
+  background-color: #f5f2eb;
+  color: #2c2c2c;
+}
+
+// ESCALA DE FUENTE DEL DASHBOARD
+// --dash-k multiplica todos los tamaños de texto del dashboard (y de sus gráficas)
+// según el ancho de pantalla. Cada --dfs-N es el tamaño "de diseño" N px ya escalado.
+:root {
+  --dash-k: 1.1; // móvil
+  --dfs-10: calc(10px * var(--dash-k));
+  --dfs-11: calc(11px * var(--dash-k));
+  --dfs-12: calc(12px * var(--dash-k));
+  --dfs-13: calc(13px * var(--dash-k));
+  --dfs-14: calc(14px * var(--dash-k));
+  --dfs-16: calc(16px * var(--dash-k));
+  --dfs-18: calc(18px * var(--dash-k));
+  --dfs-20: calc(20px * var(--dash-k));
+  --dfs-24: calc(24px * var(--dash-k));
+  --dfs-30: calc(30px * var(--dash-k));
+}
+
+// Tablet
+@media (min-width: 768px) {
+  :root {
+    --dash-k: 1.15;
+  }
+}
+
+// Portátil
+@media (min-width: 1280px) {
+  :root {
+    --dash-k: 1.2;
+  }
+}
+
+// Monitor grande
+@media (min-width: 1536px) {
+  :root {
+    --dash-k: 1.3;
+  }
+}
+
+// Monitor muy grande (2K / 4K)
+@media (min-width: 1920px) {
+  :root {
+    --dash-k: 1.4;
+  }
+}
+
+// Barra de desplazamiento
+// Firefox: barra fina terracota (Firefox ya la recorta bien en las esquinas redondeadas).
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #b2571f transparent;
+  }
+}
+
+// Chrome, Edge y Safari: se dibuja con ::-webkit-scrollbar (en Chrome solo funciona si NO se
+// usa scrollbar-width/scrollbar-color). Así la barra es una píldora sin flechas, separada del
+// borde, y no pasa por encima de las esquinas redondeadas de modales y tarjetas.
+@supports not (-moz-appearance: none) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  // El borde transparente + background-clip deja la píldora más fina y despegada del borde
+  ::-webkit-scrollbar-thumb {
+    background-color: #b2571f;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #8e4116;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  // Contenedores redondeados: el carril empieza y termina antes de la curva de la esquina
+  .rounded-xl::-webkit-scrollbar-track,
+  .rounded-2xl::-webkit-scrollbar-track {
+    margin: 0.75rem;
+  }
+
+  .rounded-3xl::-webkit-scrollbar-track,
+  .sheet-window::-webkit-scrollbar-track,
+  .glass-card::-webkit-scrollbar-track {
+    margin: 1.5rem;
+  }
+
+  // Tablas con scroll horizontal dentro de tarjetas redondeadas
+  .overflow-x-auto::-webkit-scrollbar-track {
+    margin-inline: 1rem;
+  }
+}
+
+// TIPOGRAFÍAS DEL LOGO
+
+.font-terra {
+  font-family: "Pinyon Script", cursive;
+}
+
+.font-galega {
+  font-family: "Droid Serif", serif;
+}
+
+// TARJETA DE VIDRIO
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 4px 24px rgba(44, 44, 44, 0.07),
+    0 1px 4px rgba(44, 44, 44, 0.04);
+}
+
+// Formulario Checkout
+.input-field {
+  background-color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(44, 44, 44, 0.12);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.input-field:focus {
+  border-color: #b2571f;
+  box-shadow: 0 0 0 3px rgba(178, 87, 31, 0.1);
+}
+
+// --- Fundido entre páginas ---
+// Al cambiar de ruta, la página anterior se apaga y la nueva aparece subiendo apenas.
+// La navbar tiene su propio nombre (ver navbar.component.scss) para que no parpadee.
+::view-transition-old(root) {
+  animation: page-fade-out 0.22s ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-fade-in 0.38s cubic-bezier(.2, .7, .2, 1) 0.08s both;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+// --- Aparición al hacer scroll (directiva appReveal) ---
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s cubic-bezier(.2, .7, .2, 1),
+    transform 0.9s cubic-bezier(.2, .7, .2, 1);
+}
+
+.reveal.reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+// TUTORIALES (driver.js): estilo del globo de ayuda, clase "terra-tour"
+@keyframes terra-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.driver-popover.terra-tour {
+  background: #f5f2eb;
+  color: #2c2c2c;
+  border-radius: 20px;
+  padding: 20px 22px;
+  max-width: 340px;
+  font-family: "Source Sans 3", sans-serif;
+  box-shadow: 0 12px 40px rgba(44, 44, 44, 0.25);
+  animation: terra-pop 0.35s ease;
+
+  .driver-popover-title {
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c2c2c;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-left: 56px;
+    padding-right: 18px;
+  }
+
+  .terra-tour-guide {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .driver-popover-description {
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(44, 44, 44, 0.75);
+  }
+
+  .driver-popover-progress-text {
+    font-size: 12px;
+    color: rgba(44, 44, 44, 0.5);
+  }
+
+  .driver-popover-footer button {
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    text-shadow: none;
+    background: #fff;
+    color: #2c2c2c;
+    border: 1px solid rgba(44, 44, 44, 0.15);
+  }
+
+  .driver-popover-next-btn,
+  .driver-popover-done-btn {
+    background: #b2571f;
+    border-color: #b2571f;
+    color: #fff;
+  }
+}
+
+@media (max-width: 400px) {
+  .driver-popover.terra-tour {
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .driver-popover.terra-tour,
+  .terra-blur {
+    animation: none;
+  }
+}
+
+// La flecha del globo toma el mismo color de fondo
+.driver-popover.terra-tour .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: #f5f2eb;
+}
+
+.driver-popover.terra-tour .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: #f5f2eb;
+}
+
+.driver-popover.terra-tour .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: #f5f2eb;
+}
+
+.driver-popover.terra-tour .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: #f5f2eb;
+}
+
+// TUTORIALES (driver.js): desenfoque muy leve de la zona oscura.
+// La capa .terra-blur la crea TutorialService y la recorta para dejar nítido el
+// elemento resaltado. Para más o menos desenfoque, cambia el valor de blur().
+@keyframes terra-blur-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.terra-blur {
+  position: fixed;
+  inset: 0;
+  z-index: 9999; // justo debajo de la zona oscura de driver.js (10000)
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: terra-blur-in 0.35s ease;
+}
+
+// =====================================================================================
+// RESPONSIVE: BASE COMÚN DE TODO EL PROYECTO
+// =====================================================================================
+// Se trabaja con los tres rangos que usa Apple, apoyados en los puntos de corte que ya
+// trae Tailwind (no se cambian, así nada de lo existente se rompe):
+//
+//   Rango                  Ancho              En el código
+//   ---------------------  -----------------  -------------------------------------------
+//   Pequeño  (móvil)       hasta 767 px       clases sin prefijo: una columna
+//   Mediano  (tablet)      768 a 1023 px      md:  dos columnas
+//   Grande   (escritorio)  1024 px o más      lg: / xl:  el diseño completo, con un ancho
+//                                             máximo de contenido (max-w-7xl)
+//
+// Reglas que sigue todo el sitio:
+//   1. Se diseña primero el móvil; md: y lg: solo añaden columnas y aire.
+//   2. Los títulos crecen de forma continua con clamp() (clases fluid-*), sin saltos.
+//   3. En pantallas táctiles, botones y campos miden al menos 44 px de alto.
+//   4. Los campos de texto usan 16 px en móvil para que iOS no haga zoom al enfocarlos.
+//   5. Las tablas del panel pasan a tarjetas en móvil (clase responsive-table).
+//   6. Nada desborda la pantalla a lo ancho: lo que no cabe se apila o se desplaza
+//      dentro de su propio contenedor.
+
+// ---------- Variables por rango ----------
+:root {
+  // Margen lateral de las páginas
+  --gutter: 1.25rem; // móvil: 20 px
+  // Espacio vertical entre secciones grandes del inicio (antes 4.5 / 7 / 9 rem: dejaba
+  // 18 rem en blanco entre una sección y la siguiente)
+  --section-y: 3rem;
+}
+
+// Tablet
+@media (min-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+    --section-y: 4.25rem;
+  }
+}
+
+// Escritorio
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2rem;
+    --section-y: 5rem;
+  }
+}
+
+// ---------- Tipografía fluida ----------
+// Cada clase va de su tamaño de móvil (375 px) a su tamaño de escritorio (1280 px o más).
+// Título de sección del inicio: 36 → 60 px
+.fluid-display {
+  font-size: clamp(2.25rem, 1.63rem + 2.65vw, 3.75rem);
+  line-height: 1.05;
+}
+
+// Título de página (h1): 34 → 48 px
+.fluid-title {
+  font-size: clamp(2.125rem, 1.76rem + 1.55vw, 3rem);
+  line-height: 1.1;
+}
+
+// Título dentro de una tarjeta grande: 28 → 48 px
+.fluid-headline {
+  font-size: clamp(1.75rem, 1.23rem + 2.2vw, 3rem);
+  line-height: 1.1;
+}
+
+// Los títulos largos no dejan una palabra suelta en la última línea
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+// ---------- Secciones ----------
+// Espacio vertical de las secciones grandes del inicio, según el rango
+.section-y {
+  padding-block: var(--section-y);
+}
+
+// Dos secciones seguidas con el mismo fondo se unen: la de arriba no deja espacio abajo
+// y la de abajo reduce el de arriba, así solo hay un respiro entre ambas.
+.section-y--flush-bottom {
+  padding-bottom: 0;
+}
+
+.section-y--join {
+  padding-top: calc(var(--section-y) * 0.7);
+}
+
+// ---------- Pantallas táctiles ----------
+// Área mínima de 44 px para pulsar con el dedo (botones de la app, campos y selectores)
+@media (pointer: coarse) {
+
+  .btn,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select {
+    min-height: 44px;
+  }
+}
+
+// ---------- Móvil ----------
+@media (max-width: 767px) {
+
+  // iOS amplía la página al enfocar un campo con letra menor de 16 px
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  // Tablas → tarjetas: sin encabezados, cada fila es una tarjeta. La primera celda (lo que
+  // identifica la fila) ocupa todo el ancho y el resto se reparte debajo en una línea.
+  .responsive-table,
+  .responsive-table tbody {
+    display: block;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.75rem;
+    padding: 1rem;
+    border-bottom: 1px solid rgb(44 44 44 / 0.07);
+  }
+
+  .responsive-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .responsive-table td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    min-width: 0;
+  }
+
+  .responsive-table td:first-child,
+  .responsive-table td[colspan] {
+    flex: 1 1 100%;
+  }
+
+  // La última celda (acciones) se va al extremo derecho de la tarjeta
+  .responsive-table td:last-child:not(:first-child) {
+    margin-left: auto;
+  }
+}
+
+// ---------- Ventanas de formulario (modales) ----------
+// Escritorio y tablet: ventana centrada. Móvil: hoja que sube desde abajo y ocupa todo el
+// ancho, como las hojas de iOS; si el formulario es alto, se desplaza por dentro.
+// Se usan dos clases: sheet-overlay (el fondo) y sheet-window (la ventana).
+@media (max-width: 767px) {
+  .sheet-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .sheet-window {
+    max-width: none !important;
+    max-height: 92dvh !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    animation: sheet-up 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  // Las ventanas con relleno amplio lo reducen para aprovechar el ancho
+  .sheet-window.p-8 {
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-window {
+    animation: none;
+  }
+}
+
+
+// ---------- Botones de cancelar, eliminar y cerrar ----------
+// Mismo aspecto que app-button variant="danger" (el "Cerrar sesión" del perfil): píldora con
+// borde y texto rojizos que se rellena de rojo al pasar el mouse. Para los <button> sueltos.
+.danger-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(138, 34, 34, 0.3);
+  background-color: transparent;
+  color: #8a2222;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(44, 44, 44, 0.08);
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.danger-pill:hover:not(:disabled) {
+  color: #fff;
+  background-color: #8a2222;
+  border-color: #8a2222;
+}
+
+.danger-pill:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.danger-pill--sm {
+  min-height: 34px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+// X de cerrar y papeleras sueltas (carrito, avisos): círculo que se pone rojo al pasar el mouse
+.close-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: 9999px;
+  color: rgba(44, 44, 44, 0.45);
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.close-x:hover {
+  color: #fff;
+  background-color: #8a2222;
+}
+
+// ---------- Accesibilidad ----------
+// Elementos de Angular CDK que solo son para lectores de pantalla: el aviso al cambiar de página
+// (LiveAnnouncer, que decía "Iniciar sesión", "Menú"... al final de la página) y los topes del
+// foco de los modales. El CDK trae esta regla en su CSS, pero el proyecto no lo carga, así que
+// se define aquí: invisible en pantalla, pero el lector de pantalla lo sigue leyendo.
+.cdk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  outline: 0;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  left: 0;
+}
+
+[dir="rtl"] .cdk-visually-hidden {
+  left: auto;
+  right: 0;
+}
+
+// "Saltar al contenido": fuera de la pantalla hasta que recibe el foco con Tab
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background-color: #2c2c2c;
+  color: #f5f2eb;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid #d99a21;
+  outline-offset: 2px;
+}
+
+// Título o <main> enfocado por código al cambiar de página: sin recuadro (no es un control)
+.focus-target:focus {
+  outline: none;
+}
+
+// Tarjetas de plato: el enlace del nombre (.card-link) se estira con ::after hasta cubrir toda
+// la tarjeta (.product-card, que es position: relative). Así toda la tarjeta es clicable, pero
+// para el teclado y el lector de pantalla es un único enlace con el nombre del plato.
+:is(.product-card, .stretch-card) .card-link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+:is(.product-card, .stretch-card) .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+// Aro visible alrededor de toda la tarjeta al llegar con Tab
+:is(.product-card, .stretch-card):has(.card-link:focus-visible) {
+  outline: 3px solid #b2571f;
+  outline-offset: 4px;
+}
+
+html[data-theme="dark"] :is(.product-card, .stretch-card):has(.card-link:focus-visible) {
+  outline-color: #e58e57;
+}
+
+// Botones dentro de la tarjeta (el "+") quedan por encima del enlace estirado
+:is(.product-card, .stretch-card) .card-action {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+// ======================================================================================
+// CONTRASTE DEL TEXTO GRIS (tema claro)
+// Muchos textos secundarios usan style="color: rgba(44, 44, 44, 0.4)" y parecidos. Sobre el
+// fondo crema eso da 2,2-3,8:1 y no se lee bien; el mínimo para texto es 4,5:1 (WCAG AA).
+// Se suben aquí, con la misma técnica que el tema oscuro (selector del estilo en línea +
+// !important), así el tema oscuro sigue reconociendo los valores originales.
+//   0,30-0,55 -> 0,68 (4,8:1 sobre crema)   texto secundario
+//   0,60-0,65 -> 0,72 (5,3:1)               texto de apoyo un poco más fuerte
+// ======================================================================================
+$light-ink-text: (
+  0.3: 0.68,
+  0.35: 0.68,
+  0.38: 0.68,
+  0.4: 0.68,
+  0.45: 0.68,
+  0.5: 0.68,
+  0.55: 0.68,
+  0.6: 0.72,
+  0.62: 0.72,
+  0.65: 0.72
+);
+
+html:not([data-theme="dark"]) {
+  @each $alpha, $value in $light-ink-text {
+
+    [style^="color: rgba(44, 44, 44, #{$alpha})"],
+    [style*=" color: rgba(44, 44, 44, #{$alpha})"] {
+      color: rgba(44, 44, 44, $value) !important;
+    }
+  }
+}
+
+// Clases de Tailwind equivalentes. :where() deja la especificidad de una sola clase, así
+// hover:text-charcoal sigue ganando al pasar el cursor.
+:where(html:not([data-theme="dark"])) .text-charcoal\/45 {
+  color: rgba(44, 44, 44, 0.68);
+}
+
+:where(html:not([data-theme="dark"])) .text-charcoal\/60 {
+  color: rgba(44, 44, 44, 0.72);
+}
+
+// ======================================================================================
+// TEMA OSCURO
+// ThemeService pone data-theme="dark" en <html> (el switch de "Mi cuenta"). Todo lo de este
+// bloque solo se aplica con ese atributo, así que el tema claro queda exactamente como estaba.
+//
+// Cómo está armado, de lo general a lo particular:
+//   1. Variables --t-* con la paleta oscura (derivada de la paleta del proyecto).
+//   2. Clases de Tailwind que usan los colores claros (text-charcoal, bg-cream, bg-white...).
+//   3. Estilos en línea (style="color: rgba(44, 44, 44, 0.6)" y similares). Angular escribe los
+//      estilos estáticos como "propiedad: valor;", por eso se pueden reconocer con selectores
+//      de atributo y se sustituyen con !important (un estilo en línea solo se vence así).
+//   4. Componentes con colores propios en su .scss (botones, buscador, navbar, filtros...).
+//   5. Páginas con su propia paleta (reservas).
+//
+// Qué NO cambia a propósito: el hero, la sección de historia, el footer y el panel lateral del
+// admin (ya son oscuros), los botones de color (terracota, verde, degradados) y los mapas.
+// ======================================================================================
+
+// Texto oscuro semitransparente -> texto claro semitransparente (misma jerarquía visual)
+$dark-ink-text: (
+  0.3: 0.42,
+  0.35: 0.46,
+  0.38: 0.5,
+  0.4: 0.5,
+  0.45: 0.56,
+  0.5: 0.6,
+  0.55: 0.65,
+  0.6: 0.7,
+  0.62: 0.7,
+  0.65: 0.74,
+  0.68: 0.76,
+  0.7: 0.78,
+  0.75: 0.82,
+  0.8: 0.86
+);
+
+// Fondos "tinta" muy suaves (hover, chips, filas) -> mismos fondos con luz en vez de sombra
+$dark-ink-tints: (
+  0.04: 0.05,
+  0.06: 0.07,
+  0.07: 0.08,
+  0.08: 0.09,
+  0.1: 0.11,
+  0.12: 0.13
+);
+
+// Colores de marca que, como TEXTO, no se leen sobre fondo oscuro -> versión más clara.
+// Clave: el hex tal como está en las plantillas; valor: (su forma rgb(), color oscuro).
+$dark-brand-text: (
+  "#b2571f": ("rgb(178, 87, 31)", var(--t-terra)),
+  "#a24a17": ("rgb(162, 74, 23)", var(--t-terra)),
+  "#8a4a1a": ("rgb(138, 74, 26)", var(--t-terra)),
+  "#8a2222": ("rgb(138, 34, 34)", var(--t-burgundy)),
+  "#9c2f1f": ("rgb(156, 47, 31)", var(--t-burgundy)),
+  "#556141": ("rgb(85, 97, 65)", var(--t-forest)),
+  "#4a6b3a": ("rgb(74, 107, 58)", var(--t-forest)),
+  "#8a5a00": ("rgb(138, 90, 0)", #e0b250),
+  "#9a6a05": ("rgb(154, 106, 5)", #e0b250),
+  "#2c2c2c": ("rgb(44, 44, 44)", var(--t-text))
+);
+
+// Fondos claros opacos -> superficie oscura equivalente
+$dark-solid-bgs: (
+  "#f5f2eb": ("rgb(245, 242, 235)", var(--t-bg)),
+  "#f7f4ec": ("rgb(247, 244, 236)", var(--t-bg)),
+  "#ece9e1": ("rgb(236, 233, 225)", var(--t-bg)),
+  "#ede9e0": ("rgb(237, 233, 224)", var(--t-bg-alt)),
+  "#efece4": ("rgb(239, 236, 228)", var(--t-bg-alt)),
+  "#ffffff": ("rgb(255, 255, 255)", var(--t-surface-2)),
+  "#fff": ("rgb(255, 255, 255)", var(--t-surface-2)),
+  "#fbf7f2": ("rgb(251, 247, 242)", var(--t-surface-2))
+);
+
+html[data-theme="dark"] {
+  // ---------- 1. Paleta ----------
+  --t-bg: #1b1916; // fondo de página (el crema #f5f2eb)
+  --t-bg-alt: #23201c; // secciones alternas (el beige #ede9e0)
+  --t-surface: #262320; // tarjetas y ventanas
+  --t-surface-2: #2f2b26; // campos, botones y superficies elevadas
+  --t-text: #f5f2eb; // texto principal (el crema, ahora como texto)
+  --t-line: rgba(245, 242, 235, 0.14); // bordes y separadores
+  --t-terra: #e58e57; // terracota para TEXTO (el #b2571f no contrasta sobre oscuro)
+  --t-burgundy: #e88a8a;
+  --t-forest: #a3b987;
+
+  body {
+    background-color: var(--t-bg);
+    color: var(--t-text);
+  }
+
+  // ---------- 2. Clases de Tailwind ----------
+  .text-charcoal,
+  .hover\:text-charcoal:hover {
+    color: var(--t-text);
+  }
+
+  .text-charcoal\/45 {
+    color: rgba(245, 242, 235, 0.5);
+  }
+
+  .text-charcoal\/60 {
+    color: rgba(245, 242, 235, 0.68);
+  }
+
+  .bg-cream {
+    background-color: var(--t-bg);
+  }
+
+  .bg-white {
+    background-color: var(--t-surface-2);
+  }
+
+  .hover\:bg-black\/5:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+  }
+
+  .hover\:bg-black\/10:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .border-black\/5 {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  // ---------- 3. Estilos en línea ----------
+  // Texto gris oscuro con transparencia
+  @each $alpha, $light in $dark-ink-text {
+
+    [style^="color: rgba(44, 44, 44, #{$alpha})"],
+    [style*=" color: rgba(44, 44, 44, #{$alpha})"] {
+      color: rgba(245, 242, 235, $light) !important;
+    }
+  }
+
+  // Texto de marca (terracota, vino, verde) y gris oscuro sólido.
+  // Cada color se busca en sus dos formas: "#b2571f" (estilo estático) y "rgb(178, 87, 31)"
+  // (cuando el elemento también tiene un [style.x], Angular reescribe el atributo y el
+  // navegador pasa los colores a rgb()).
+  @each $hex, $pair in $dark-brand-text {
+    $rgb: list.nth($pair, 1);
+    $light: list.nth($pair, 2);
+
+    [style^="color: #{$hex};"],
+    [style*=" color: #{$hex};"],
+    [style^="color: #{$rgb};"],
+    [style*=" color: #{$rgb};"] {
+      color: $light !important;
+    }
+  }
+
+  // Fondos opacos claros (crema, beige, gris del admin, blanco) en sus dos formas
+  @each $hex, $pair in $dark-solid-bgs {
+    $rgb: list.nth($pair, 1);
+    $dark: list.nth($pair, 2);
+
+    [style*="background-color: #{$hex};"],
+    [style*="background: #{$hex};"],
+    [style*="background-color: #{$rgb};"],
+    [style*="background: #{$rgb};"] {
+      background-color: $dark !important;
+    }
+  }
+
+  @each $alpha in (0.98, 0.96, 0.85) {
+
+    [style*="background-color: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background: rgba(255, 255, 255, #{$alpha});"] {
+      background-color: var(--t-surface) !important;
+    }
+  }
+
+  @each $alpha in (0.72, 0.7, 0.6, 0.35) {
+
+    [style*="background-color: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background: rgba(255, 255, 255, #{$alpha});"] {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+  }
+
+  // Fondos de tinta suave (chips, filas, botones suaves). Los de 0.45 o más son telones de
+  // ventana modal y se quedan oscuros.
+  @each $alpha, $light in $dark-ink-tints {
+
+    [style*="background-color: rgba(44, 44, 44, #{$alpha});"],
+    [style*="background: rgba(44, 44, 44, #{$alpha});"] {
+      background-color: rgba(245, 242, 235, $light) !important;
+    }
+  }
+
+  // Bordes
+  [style*="solid rgba(44, 44, 44,"],
+  [style*="dashed rgba(44, 44, 44,"],
+  [style*="border-color: rgba(44, 44, 44,"] {
+    border-color: var(--t-line) !important;
+  }
+
+  [style*="solid rgba(255, 255, 255, 0.55)"] {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  [style*="border: 4px solid #f5f2eb"] {
+    border-color: var(--t-bg) !important;
+  }
+
+  // Barras de vidrio crema (barra superior del admin y similares)
+  @each $alpha in (0.98, 0.88, 0.85) {
+
+    [style*="background-color: rgba(245, 242, 235, #{$alpha});"],
+    [style*="background: rgba(245, 242, 235, #{$alpha});"] {
+      background-color: rgba(27, 25, 22, $alpha) !important;
+    }
+  }
+
+  [style*="background-color: rgba(255, 255, 255, 0.95);"] {
+    background-color: var(--t-surface) !important;
+  }
+
+  // Tinte rojizo del filtro de pedidos del admin
+  [style*="background-color: rgba(85, 44, 44, 0.06);"] {
+    background-color: rgba(245, 242, 235, 0.07) !important;
+  }
+
+  // ---------- Listas desplegables (<select>) ----------
+  // El navegador dibuja la lista de opciones con el fondo del <select>. Como los selects
+  // tienen fondo translúcido y texto claro, la lista salía blanca con letras claras.
+  select {
+    color-scheme: dark;
+  }
+
+  select option,
+  select optgroup {
+    background-color: var(--t-surface-2);
+    color: var(--t-text);
+  }
+
+  select option:checked {
+    background-color: #4a3426;
+    color: var(--t-text);
+  }
+
+  select option:disabled {
+    color: rgba(245, 242, 235, 0.4);
+  }
+
+  // Casillas y radios: el acento terracota/verde de siempre se ve bien sobre oscuro,
+  // pero el cuadro vacío necesita el esquema oscuro del navegador.
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="number"] {
+    color-scheme: dark;
+  }
+
+  .text-red-600 {
+    color: #f08a8a;
+  }
+
+  // ---------- 4. Componentes ----------
+  // Tarjeta de vidrio y campos de formulario
+  .glass-card {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .input-field {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: var(--t-line);
+    color: var(--t-text);
+  }
+
+  .input-field::placeholder,
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(245, 242, 235, 0.4);
+  }
+
+  .input-field:focus {
+    border-color: var(--t-terra);
+    box-shadow: 0 0 0 3px rgba(229, 142, 87, 0.18);
+  }
+
+  // Botones
+  .btn--outline:not(:hover),
+  .btn--neutral:not(:hover) {
+    color: rgba(245, 242, 235, 0.78);
+    border-color: rgba(245, 242, 235, 0.25);
+  }
+
+  .btn--neutral:hover {
+    color: var(--t-text);
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .danger-pill:not(:hover),
+  app-reservations .cancel-button:not(:hover),
+  app-reservations .danger-button:not(:hover),
+  .btn--danger:not(:hover) {
+    color: var(--t-burgundy);
+    border-color: rgba(232, 138, 138, 0.4);
+  }
+
+  .close-x:not(:hover) {
+    color: rgba(245, 242, 235, 0.6);
+  }
+
+  .icon-btn:not(:hover) {
+    color: rgba(245, 242, 235, 0.7);
+  }
+
+  .icon-btn:hover {
+    color: var(--t-text);
+  }
+
+  .icon-btn--soft {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .icon-btn--soft:hover,
+  .icon-btn--ghost:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  // Buscador y casillas
+  .search__input {
+    color: var(--t-text);
+  }
+
+  .search__icon {
+    color: rgba(245, 242, 235, 0.45);
+  }
+
+  .search--glass .search__input {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(245, 242, 235, 0.25);
+  }
+
+  .search--soft .search__input {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-color: var(--t-line);
+  }
+
+  .check-option {
+    color: var(--t-text);
+  }
+
+  .check-option--sage {
+    color: rgba(245, 242, 235, 0.78);
+  }
+
+  // La barra de navegación tiene su tema oscuro en navbar.component.scss
+
+  // Menú: filtros, cantidades, extras y botón "+"
+  .category-btn:not(.active),
+  .feature-filter-btn:not(.active) {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: var(--t-line);
+    color: rgba(245, 242, 235, 0.7);
+  }
+
+  .feature-filter-panel {
+    background: rgba(38, 35, 32, 0.98);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .qty-btn {
+    color: rgba(245, 242, 235, 0.7);
+  }
+
+  .qty-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .addon {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .addon.selected {
+    background: rgba(178, 87, 31, 0.16);
+    border-color: rgba(229, 142, 87, 0.45);
+  }
+
+  .menu-plus-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(245, 242, 235, 0.5);
+  }
+
+  // Login, reseñas de la crítica y selector de dirección
+  // Switch "Iniciar sesión / Registrarse": carril más marcado y pestaña activa clara
+  #auth-tabs {
+    background-color: rgba(245, 242, 235, 0.1) !important;
+    box-shadow: inset 0 0 0 1px rgba(245, 242, 235, 0.12);
+  }
+
+  .auth-tab {
+    color: rgba(245, 242, 235, 0.62);
+  }
+
+  .auth-tab:hover:not(.active) {
+    color: var(--t-text);
+  }
+
+  .auth-tab.active {
+    color: #2c2c2c;
+  }
+
+  // La "bolita" del switch (la que se desliza bajo la pestaña activa)
+  .auth-thumb {
+    background-color: #f5f2eb;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  // Etiquetas de lo que contiene el plato (vegetariano, picante...)
+  .feature-chip {
+    background-color: rgba(173, 196, 143, 0.2);
+    color: #c9dbb0;
+  }
+
+  blockquote,
+  .author {
+    color: var(--t-text);
+  }
+
+  figcaption {
+    border-top-color: var(--t-line);
+  }
+
+  .outlet {
+    color: var(--t-forest);
+  }
+
+  .stars svg.empty {
+    fill: rgba(245, 242, 235, 0.18);
+  }
+
+  .map-frame {
+    border-color: var(--t-line);
+  }
+
+  .address {
+    color: var(--t-text);
+  }
+
+  .status,
+  .credit {
+    color: rgba(245, 242, 235, 0.6);
+  }
+
+  // Admin: modal de exportar reporte del dashboard
+  .preset-chip {
+    background-color: rgba(245, 242, 235, 0.08);
+    color: rgba(245, 242, 235, 0.78);
+  }
+
+  .preset-chip:hover {
+    background-color: rgba(163, 185, 135, 0.18);
+    color: var(--t-forest);
+  }
+
+  .format-card {
+    background-color: var(--t-surface-2);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .format-card--on {
+    border-color: var(--t-terra);
+  }
+
+  .dish-row:hover {
+    background-color: rgba(163, 185, 135, 0.1);
+  }
+
+  .kpi-card:hover,
+  .order-row:hover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  // Panel del operador
+  .tracking-panel {
+    background: var(--t-surface);
+    border-color: var(--t-line);
+  }
+
+  .tracking-eyebrow {
+    color: var(--t-terra);
+  }
+
+  .tracking-muted {
+    color: rgba(245, 242, 235, 0.6);
+  }
+
+  .tracking-count {
+    background: rgba(163, 185, 135, 0.15);
+    color: var(--t-forest);
+  }
+
+  .tracking-actions button {
+    background: var(--t-surface-2);
+    border-color: var(--t-line);
+    color: var(--t-text);
+  }
+
+  // ---------- 5. Reservas ----------
+  // La página define sus colores como variables en :host; se redefinen aquí para el tema oscuro.
+  app-reservations,
+  app-reservation-map,
+  app-reservation-guest {
+    --ink: #f5f2eb;
+    --surface: #262320;
+    --line: rgba(245, 242, 235, 0.14);
+    --muted: rgba(245, 242, 235, 0.66);
+    // Campos (fecha, hora, comensales), contador de puestos y botones secundarios
+    --field: #2f2b26;
+  }
+
+  // El plano es un dibujo en tonos crema: se deja claro dentro de la tarjeta oscura
+  // y recupera sus colores de siempre.
+  .map-viewport {
+    --field: white;
+    --ink: #2c2c2c;
+    --surface: #fdfbf7;
+    --line: #dcd5c9;
+    --muted: #625b51;
+  }
+
+  .floor-control {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .how-title {
+    color: var(--t-terra);
+  }
+
+  .status-pill.pending {
+    color: #e0b250;
+  }
+
+  .status-pill.paid {
+    color: var(--t-forest);
+  }
+}
+
+/* Mientras se guarda algo (POST/PUT/PATCH/DELETE), BusyService pone <html data-busy> y
+   frena los clics de todos los botones. app-button y app-icon-button ya quedan :disabled;
+   esto hace que los <button> normales también se vean deshabilitados.
+   Excepción: los que tengan data-busy-ignore. */
+html[data-busy] button:not(:disabled):not([data-busy-ignore]),
+html[data-busy] [role='button']:not([data-busy-ignore]),
+html[data-busy] input[type='submit']:not([data-busy-ignore]) {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+// ======================================================================================
+// CHAT CON EL OPERADOR: botón que lo abre desde las tarjetas de pedido
+// (cliente: "Mis pedidos"; operador: tarjeta del pedido)
+// ======================================================================================
+.order-chat-trigger {
+  display: inline-flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.125rem;
+  border: 1.5px solid rgba(85, 97, 65, 0.55);
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #556141;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.order-chat-trigger:hover {
+  background-color: rgba(85, 97, 65, 0.1);
+}
+
+.order-chat-trigger:focus-visible {
+  outline: 3px solid #b2571f;
+  outline-offset: 2px;
+}
+
+.order-chat-trigger svg {
+  flex-shrink: 0;
+}
+
+.order-chat-trigger__label {
+  overflow-wrap: anywhere;
+}
+
+.order-chat-trigger__dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background-color: #b2571f;
+}
+
+@media (min-width: 640px) {
+  .order-chat-trigger:not(.order-chat-trigger--operator) {
+    width: auto;
+  }
+}
+
+html[data-theme="dark"] .order-chat-trigger {
+  background-color: var(--t-surface);
+  color: var(--t-forest);
+  border-color: rgba(163, 185, 135, 0.55);
+}
+
+html[data-theme="dark"] .order-chat-trigger:hover {
+  background-color: rgba(163, 185, 135, 0.14);
+}
+
+html[data-theme="dark"] .order-chat-trigger:focus-visible {
+  outline-color: var(--t-terra);
+}
+
+html[data-theme="dark"] .order-chat-trigger__dot {
+  background-color: var(--t-terra);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-chat-trigger {
+    transition: none;
+  }
+}
+
+// ACCESIBILIDAD VISUAL (panel del ojo: PaletteService)
+//   data-contrast="high"        -> alto contraste
+//   data-palette="red-green"    -> daltonismo rojo-verde (protanopía y deuteranopía)
+//   data-palette="blue-yellow"  -> daltonismo azul-amarillo (tritanopía)
+
+// Transparencias de texto gris que aparecen en las plantillas
+$a11y-ink-alphas: (0.3, 0.35, 0.38, 0.4, 0.45, 0.5, 0.55, 0.6, 0.62, 0.65, 0.68, 0.7, 0.75, 0.8);
+
+// Rojos de error tal como están en las plantillas: hex -> su forma rgb()
+$a11y-error-reds: (
+  "#8a2222": "rgb(138, 34, 34)",
+  "#9c2f1f": "rgb(156, 47, 31)",
+  "#da5858": "rgb(218, 88, 88)",
+  "#c62828": "rgb(198, 40, 40)"
+);
+
+// Texto de error -> $color (estilos en línea, en sus dos formas, y la clase de Tailwind)
+@mixin a11y-error-text($color) {
+  @each $hex, $rgb in $a11y-error-reds {
+
+    [style^="color: #{$hex}"],
+    [style*=" color: #{$hex}"],
+    [style^="color: #{$rgb}"],
+    [style*=" color: #{$rgb}"] {
+      color: $color !important;
+    }
+  }
+
+  .text-red-600 {
+    color: $color !important;
+  }
+}
+
+// Variaciones del dashboard (app-delta-badge): "sube" en verde -> $color.
+// Se reconocen los verdes del tema claro (#556141) y del oscuro (#c2d6a8) en forma rgb(),
+// porque el componente los pone con [style.color] / [style.background-color].
+@mixin a11y-delta-up($color, $tint) {
+
+  app-delta-badge [style*=" color: rgb(85, 97, 65)"],
+  app-delta-badge [style*=" color: rgb(194, 214, 168)"] {
+    color: $color !important;
+  }
+
+  app-delta-badge [style*="background-color: rgba(85, 97, 65, 0.16)"],
+  app-delta-badge [style*="background-color: rgba(173, 196, 143, 0.22)"] {
+    background-color: $tint !important;
+  }
+}
+
+// ---------- Alto contraste (estilo "High Contrast" de Visual Studio Code) ----------
+// Se toma como referencia los temas "Dark High Contrast" y "Light High Contrast" de VS Code:
+//   - Fondo plano (negro puro / blanco puro), sin degradados suaves, vidrio ni sombras.
+//   - Texto principal en un solo color (blanco / casi negro): nada de grises semitransparentes.
+//   - Cada superficie (tarjetas, campos, botones) se delimita con un borde de contraste.
+//   - Pasar el cursor -> contorno DISCONTINUO del color activo; foco -> contorno SÓLIDO.
+//   - Enlaces en el azul de enlace de VS Code y subrayados.
+// Colores de VS Code:
+//   oscuro: borde #6fc3df, activo #f38518, enlace #21a6ff, error #f48771, éxito #89d185
+//   claro:  borde #0f4a85, activo #006bbd, enlace #0f4a85, error #b5200d, éxito #2f6a18
+// La terracota de marca se mantiene como acento, ajustada para llegar a 7:1.
+
+// Reglas comunes a los dos temas de alto contraste
+@mixin a11y-hc-theme($bg, $fg, $border, $active, $link, $error, $success, $accent, $placeholder) {
+  body {
+    background-color: $bg !important;
+    color: $fg !important;
+  }
+
+  // Texto gris semitransparente (estilos en línea y Tailwind) -> color de texto pleno
+  @each $alpha in $a11y-ink-alphas {
+
+    [style^="color: rgba(44, 44, 44, #{$alpha})"],
+    [style*=" color: rgba(44, 44, 44, #{$alpha})"] {
+      color: $fg !important;
+    }
+  }
+
+  .text-charcoal,
+  .text-charcoal\/45,
+  .text-charcoal\/50,
+  .text-charcoal\/60,
+  .text-charcoal\/70,
+  .text-charcoal\/80 {
+    color: $fg !important;
+  }
+
+  // Texto de marca (terracota) -> acento de alto contraste
+  @each $hex in ("#b2571f", "#a24a17", "#8a4a1a", "rgb(178, 87, 31)", "rgb(162, 74, 23)") {
+
+    [style^="color: #{$hex}"],
+    [style*=" color: #{$hex}"] {
+      color: $accent !important;
+    }
+  }
+
+  .text-terra {
+    color: $accent !important;
+  }
+
+  // Texto de éxito (verde)
+  @each $hex in ("#556141", "#4a6b3a", "rgb(85, 97, 65)", "rgb(74, 107, 58)") {
+
+    [style^="color: #{$hex}"],
+    [style*=" color: #{$hex}"] {
+      color: $success !important;
+    }
+  }
+
+  // Bordes: todos pasan al color de contraste, opacos
+  [style*="solid rgba(44, 44, 44,"],
+  [style*="dashed rgba(44, 44, 44,"],
+  [style*="border-color: rgba(44, 44, 44,"],
+  .border,
+  .border-b,
+  .border-t,
+  .border-black\/5 {
+    border-color: $border !important;
+  }
+
+  // Superficies: planas, con borde de contraste y sin vidrio ni sombra
+  .glass-card,
+  .tracking-panel,
+  .format-card,
+  .feature-filter-panel,
+  .sheet-window {
+    background: $bg !important;
+    border: 1px solid $border !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [class*="shadow"] {
+    box-shadow: none !important;
+  }
+
+  // Tarjetas de los carruseles (opiniones y platos populares) y de las cuadrículas equivalentes
+  app-review-card > div,
+  .carousel .card > div,
+  .product-card {
+    border: 1px solid $border !important;
+    box-shadow: none !important;
+  }
+
+  // Campos de formulario
+  .input-field,
+  .search__input,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    background-color: $bg !important;
+    color: $fg !important;
+    border: 1px solid $border !important;
+    box-shadow: none !important;
+  }
+
+  .input-field:focus,
+  .search__input:focus,
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: $active !important;
+    outline: 1px solid $active !important;
+    outline-offset: -1px !important;
+  }
+
+  ::placeholder {
+    color: $placeholder !important;
+    opacity: 1;
+  }
+
+  select option,
+  select optgroup {
+    background-color: $bg;
+    color: $fg;
+  }
+
+  select option:checked {
+    background-color: $active;
+    color: $bg;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: $active;
+  }
+
+  // Botones: borde de contraste, sin sombra ni efecto de escala
+  .btn,
+  .icon-btn,
+  .category-btn,
+  .feature-filter-btn,
+  .preset-chip,
+  .menu-plus-btn,
+  .qty-btn,
+  .tracking-actions button {
+    border: 1px solid $border !important;
+    box-shadow: none !important;
+  }
+
+  .btn:not(.btn--full):hover {
+    transform: none;
+  }
+
+  // Botones de contorno / neutros: texto pleno (en VS Code, botón secundario = fondo de
+  // página + borde de contraste)
+  .btn--outline,
+  .btn--neutral,
+  .btn--glass-light,
+  .btn--glass-dark,
+  .icon-btn,
+  .close-x,
+  .qty-btn,
+  .menu-plus-btn {
+    color: $fg !important;
+    background: $bg !important;
+  }
+
+  .btn--danger {
+    color: $error !important;
+    border-color: $error !important;
+  }
+
+  // Elemento activo/seleccionado: borde del color activo (como la pestaña activa de VS Code)
+  .category-btn.active,
+  .feature-filter-btn.active,
+  .addon.selected,
+  .format-card--on,
+  .auth-tab.active,
+  [aria-selected="true"],
+  [aria-current="page"] {
+    outline: 2px solid $active !important;
+    outline-offset: 1px;
+  }
+
+  // Cursor encima -> contorno discontinuo del color activo
+  :is(button, a, summary, [role="button"], [role="switch"], [role="tab"], .btn):hover:not(:disabled) {
+    outline: 1px dashed $active !important;
+    outline-offset: 2px !important;
+  }
+
+  // Foco por teclado -> contorno sólido del color activo
+  :focus-visible {
+    outline: 2px solid $active !important;
+    outline-offset: 2px !important;
+  }
+
+  // Enlaces dentro de texto: color de enlace y subrayado (no solo color)
+  :is(p, label, small, li) a {
+    color: $link !important;
+    text-decoration: underline !important;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  // Detalles plegables (historial de puntos y similares)
+  summary {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  hr {
+    border-color: $border !important;
+  }
+
+  .text-red-600 {
+    color: $error !important;
+  }
+
+  @include a11y-error-text($error);
+
+  // Barra de navegación fija: plana, con borde de contraste
+  .nav-bar.nav-bar--stayed {
+    background-color: $bg !important;
+    border: 1px solid $border !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .nav-bar.nav-bar--stayed .link-nav,
+  .nav-bar.nav-bar--stayed .logo-terra,
+  .nav-bar.nav-bar--stayed .logo-galega {
+    color: $fg !important;
+  }
+
+  .nav-bar.nav-bar--stayed .nav-row .link-nav.active {
+    background-color: $bg !important;
+    color: $fg !important;
+    box-shadow: none !important;
+    outline: 2px solid $active !important;
+    outline-offset: -2px;
+  }
+
+  #mobile-menu {
+    background-color: $bg !important;
+    border: 1px solid $border !important;
+  }
+
+  #mobile-menu .link-nav,
+  #mobile-menu .mobile-link {
+    color: $fg !important;
+  }
+
+  // Barra de desplazamiento en el color de contraste
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-color: $border transparent;
+    }
+  }
+
+  @supports not (-moz-appearance: none) {
+    ::-webkit-scrollbar-thumb {
+      background-color: $border;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: $active;
+    }
+  }
+}
+
+// ---------- Alto contraste: tema claro ("Light High Contrast") ----------
+html[data-contrast="high"]:not([data-theme="dark"]) {
+  // Colores de Tailwind (bg-cream, text-charcoal, text-terra...)
+  --color-cream: #ffffff;
+  --color-charcoal: #292929;
+  --color-terra: #8a3a10;
+  --color-forest: #2f6a18;
+
+  @include a11y-hc-theme($bg: #ffffff,
+    $fg: #292929,
+    $border: #0f4a85,
+    $active: #006bbd,
+    $link: #0f4a85,
+    $error: #b5200d,
+    $success: #2f6a18,
+    $accent: #8a3a10,
+    $placeholder: #5c5c5c);
+
+  // Fondos crema / beige / blancos de los estilos en línea -> blanco puro
+  @each $hex, $pair in $dark-solid-bgs {
+    $rgb: list.nth($pair, 1);
+
+    [style*="background-color: #{$hex};"],
+    [style*="background: #{$hex};"],
+    [style*="background-color: #{$rgb};"],
+    [style*="background: #{$rgb};"] {
+      background-color: #ffffff !important;
+    }
+  }
+
+  @each $alpha in (0.98, 0.96, 0.95, 0.92, 0.88, 0.85, 0.72, 0.7, 0.6, 0.35) {
+
+    [style*="background-color: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background-color: rgba(245, 242, 235, #{$alpha});"],
+    [style*="background: rgba(245, 242, 235, #{$alpha});"] {
+      background-color: #ffffff !important;
+    }
+  }
+
+  .bg-white {
+    background-color: #ffffff;
+  }
+}
+
+// ---------- Alto contraste: tema oscuro ("Dark High Contrast") ----------
+html[data-contrast="high"][data-theme="dark"] {
+  // Mismas variables que el tema oscuro, llevadas a negro puro y blanco puro
+  --t-bg: #000000;
+  --t-bg-alt: #000000;
+  --t-surface: #000000;
+  --t-surface-2: #000000;
+  --t-text: #ffffff;
+  --t-line: #6fc3df;
+  --t-terra: #f38518;
+  --t-burgundy: #f48771;
+  --t-forest: #89d185;
+
+  @include a11y-hc-theme($bg: #000000,
+    $fg: #ffffff,
+    $border: #6fc3df,
+    $active: #f38518,
+    $link: #21a6ff,
+    $error: #f48771,
+    $success: #89d185,
+    $accent: #f38518,
+    $placeholder: #c8c8c8);
+
+  // Fondos translúcidos y tintes que el tema oscuro aclara un poco -> negro
+  @each $alpha in (0.98, 0.96, 0.95, 0.88, 0.85, 0.72, 0.7, 0.6, 0.35) {
+
+    [style*="background-color: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background: rgba(255, 255, 255, #{$alpha});"],
+    [style*="background-color: rgba(245, 242, 235, #{$alpha});"],
+    [style*="background: rgba(245, 242, 235, #{$alpha});"] {
+      background-color: #000000 !important;
+    }
+  }
+
+  @each $alpha, $light in $dark-ink-tints {
+
+    [style*="background-color: rgba(44, 44, 44, #{$alpha});"],
+    [style*="background: rgba(44, 44, 44, #{$alpha});"] {
+      background-color: #000000 !important;
+    }
+  }
+
+  .bg-white,
+  .bg-cream {
+    background-color: #000000;
+  }
+
+  // Texto crema translúcido y bordes claros translúcidos -> blanco pleno y borde de contraste
+  @each $alpha in $a11y-ink-alphas {
+
+    [style^="color: rgba(245, 242, 235, #{$alpha})"],
+    [style*=" color: rgba(245, 242, 235, #{$alpha})"] {
+      color: #ffffff !important;
+    }
+  }
+
+  [style*="solid rgba(245, 242, 235,"],
+  [style*="solid rgba(255, 255, 255,"] {
+    border-color: #6fc3df !important;
+  }
+
+  // Oro de "pendiente" y estados de reserva
+  .status-pill.pending {
+    color: #ffd24d;
+  }
+
+  app-reservations,
+  app-reservation-map,
+  app-reservation-guest {
+    --ink: #ffffff;
+    --surface: #000000;
+    --line: #6fc3df;
+    --muted: #ffffff;
+    --field: #000000;
+  }
+
+  .auth-tab.active {
+    color: #ffffff;
+  }
+
+  .auth-thumb {
+    background-color: #000000;
+  }
+}
+
+// ---------- Daltonismo rojo-verde ----------
+// El error se queda en rojo vino (con protanopía se ve oscuro, pero contrasta bien) y
+// el ÉXITO pasa de verde a azul, que es el eje que sí se distingue.
+html[data-palette="red-green"] {
+  // Icono del toast de éxito (lleva un check blanco: se usa el azul oscuro en los dos temas)
+  .toast-icon[style*="rgb(85, 97, 65)"] {
+    background-color: #1f5f99 !important;
+  }
+}
+
+html[data-palette="red-green"]:not([data-theme="dark"]) {
+  @include a11y-error-text(#8a2222);
+  @include a11y-delta-up(#1f5f99, rgba(31, 95, 153, 0.14));
+}
+
+html[data-palette="red-green"][data-theme="dark"] {
+  @include a11y-error-text(#e88a8a);
+  @include a11y-delta-up(#7fb6ea, rgba(127, 182, 234, 0.2));
+}
+
+// ---------- Daltonismo azul-amarillo ----------
+// Aquí el problema es que el rojo de error se confunde con el terracota de marca: el error
+// pasa a ciruela (claro) o rosa intenso (oscuro), y el éxito a verde azulado.
+html[data-palette="blue-yellow"] {
+  .toast-icon[style*="rgb(85, 97, 65)"] {
+    background-color: #00766c !important;
+  }
+
+  .toast-icon[style*="rgb(156, 47, 31)"] {
+    background-color: #7a1630 !important;
+  }
+}
+
+html[data-palette="blue-yellow"]:not([data-theme="dark"]) {
+  @include a11y-error-text(#7a1630);
+  @include a11y-delta-up(#00766c, rgba(0, 118, 108, 0.14));
+}
+
+html[data-palette="blue-yellow"][data-theme="dark"] {
+  @include a11y-error-text(#ff5c8a);
+  @include a11y-delta-up(#5fd0c2, rgba(95, 208, 194, 0.2));
+
+  // "Baja" del dashboard en tema oscuro
+  app-delta-badge [style*=" color: rgb(242, 168, 168)"] {
+    color: #ff5c8a !important;
+  }
+}
+// ======================================================================================
+// ZONA PULSABLE DE 44 PX (recomendación de Apple para tocar con el dedo)
+// Para botones de texto o iconos pequeños ("Editar", "Eliminar", el ojo de la contraseña):
+// un pseudo-elemento invisible centrado amplía el área que responde al toque a 44x44 px,
+// sin cambiar el aspecto. El elemento tiene que estar posicionado (clase relative o absolute).
+// ======================================================================================
+.tap-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+// ======================================================================================
+// MENSAJES DE ERROR BIEN VISIBLES
+// Antes eran solo texto rojo pequeño y a veces pasaban desapercibidos. Ahora todo mensaje
+// de error (los <p> con color #8a2222 y los .feedback.error) se ve como una franja roja con
+// borde e icono "!". Si el error está junto a su campo, el campo también se marca en rojo.
+// ======================================================================================
+p[style*="color: #8a2222"],
+p[style*="color: rgb(138, 34, 34)"],
+.feedback.error {
+  position: relative;
+  display: block;
+  padding: 0.6rem 0.85rem 0.6rem 2.15rem;
+  border: 1px solid rgba(138, 34, 34, 0.3);
+  border-left-width: 4px;
+  border-radius: 0.75rem;
+  background-color: rgba(138, 34, 34, 0.08);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+p[style*="color: #8a2222"]::before,
+p[style*="color: rgb(138, 34, 34)"]::before,
+.feedback.error::before {
+  content: '!';
+  position: absolute;
+  left: 0.65rem;
+  top: 0.62rem;
+  display: grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 9999px;
+  background-color: #8a2222;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+// El campo que tiene al lado su mensaje de error también se marca en rojo
+:is(div, label):has(> p[style*="color: #8a2222"]) > :is(input, select, textarea).input-field,
+:is(div, label):has(> p[style*="color: #8a2222"]) > div > :is(input, select, textarea).input-field {
+  border-color: #8a2222 !important;
+  box-shadow: 0 0 0 3px rgba(138, 34, 34, 0.12) !important;
+}
+
+html[data-theme="dark"] {
+  p[style*="color: #8a2222"],
+  p[style*="color: rgb(138, 34, 34)"],
+  .feedback.error {
+    border-color: rgba(240, 140, 120, 0.4);
+    background-color: rgba(240, 120, 100, 0.12);
+  }
+
+  p[style*="color: #8a2222"]::before,
+  p[style*="color: rgb(138, 34, 34)"]::before,
+  .feedback.error::before {
+    background-color: #e0786a;
+    color: #1e1b18;
+  }
+}
+
+// Un error oculto ([hidden]) o vacío no debe dejar una franja roja vacía
+p[style*="color: #8a2222"]:is([hidden], :empty),
+p[style*="color: rgb(138, 34, 34)"]:is([hidden], :empty),
+.feedback.error:is([hidden], :empty) {
+  display: none !important;
+}
+
+// ======================================================================================
+// FLUIDEZ (patrones de iOS/macOS). Todo queda quieto si el usuario pidió reducir movimiento.
+// ======================================================================================
+@media (prefers-reduced-motion: no-preference) {
+  // Ventanas (modales): el fondo se funde y, en escritorio, la ventana aparece con un pequeño
+  // "pop". En el celular ya suben como hoja desde abajo (ver "Ventanas de formulario").
+  .sheet-overlay {
+    animation: overlay-in 0.22s ease-out both;
+  }
+
+  @media (min-width: 768px) {
+    .sheet-window {
+      animation: window-pop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+    }
+  }
+
+  // Respuesta al tocar: el control se "hunde" un poco mientras está pulsado, como en iOS.
+  // Se usa la propiedad scale (independiente de transform) para no pisar otras animaciones.
+  :is(.btn, .icon-btn, .category-btn, .qty-btn, .cart-qty__btn, .menu-plus-btn, .settings__trigger,
+    .settings__action, .danger-pill, .toast-action, .floor-control button, button.link-nav,
+    .operator-logout-btn, .admin-logout-btn):active:not(:disabled) {
+    scale: 0.96;
+  }
+
+  // Tarjetas pulsables: un hundimiento más sutil
+  :is(.product-card, .stretch-card):active {
+    scale: 0.99;
+  }
+
+  // Desplegables <details> ("Ver movimientos"...): se abren y cierran con animación en vez
+  // de aparecer de golpe (en los navegadores que ya lo soportan; en los demás, igual que antes).
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 0.32s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes window-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+// Cambio de tema claro/oscuro: fundido suave de toda la página (ThemeService pone la clase
+// theme-transition en <html> mientras dura, para no usar la animación de cambio de página)
+html.theme-transition::view-transition-old(root) {
+  animation: none;
+}
+
+html.theme-transition::view-transition-new(root) {
+  animation: theme-fade 0.4s ease both;
+}
+
+@keyframes theme-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// Paneles desplegables (filtros del menú, notificaciones): aparecen con un pequeño
+// desplazamiento y fundido desde su botón, en vez de saltar.
+@media (prefers-reduced-motion: no-preference) {
+  .feature-filter-panel,
+  #notification-panel {
+    transform-origin: top right;
+    animation: panel-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+// Botones del operador (chat + avanzar estado): dos columnas iguales, mismo alto (44 px).
+// El botón de la acción llena su columna aunque en el celular los botones anchos se ajusten
+// a su texto (regla de .btn--full en button.component.scss).
+.operator-actions > * {
+  min-width: 0;
+}
+
+.operator-actions .order-chat-trigger,
+.operator-actions .btn {
+  width: 100% !important;
+  min-height: 44px;
+  margin: 0 !important;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+}
+
+// Más mensajes de error con otros colores o clases (modales del admin y del operador, mapa,
+// seguimiento del pedido...): el mismo aspecto de franja roja con icono "!".
+p[style*="color: #da5858"],
+p[style*="color: #9c2f1f"],
+p.text-red-600,
+p.error,
+p.tracking-error,
+p.points-error {
+  position: relative;
+  display: block;
+  padding: 0.6rem 0.85rem 0.6rem 2.15rem !important;
+  border: 1px solid rgba(138, 34, 34, 0.3);
+  border-left-width: 4px;
+  border-radius: 0.75rem;
+  background-color: rgba(138, 34, 34, 0.08);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html:not([data-theme="dark"]) :is(p[style*="color: #da5858"], p[style*="color: #9c2f1f"], p.text-red-600, p.error, p.tracking-error, p.points-error) {
+  // El rojo claro (#da5858) apenas se leía sobre blanco: se usa el rojo oscuro de la paleta
+  color: #8a2222 !important;
+}
+
+p[style*="color: #da5858"]::before,
+p[style*="color: #9c2f1f"]::before,
+p.text-red-600::before,
+p.error::before,
+p.tracking-error::before,
+p.points-error::before {
+  content: '!';
+  position: absolute;
+  left: 0.65rem;
+  top: 0.62rem;
+  display: grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 9999px;
+  background-color: #8a2222;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+html[data-theme="dark"] :is(p[style*="color: #da5858"], p[style*="color: #9c2f1f"], p.text-red-600, p.error, p.tracking-error, p.points-error) {
+  border-color: rgba(240, 140, 120, 0.4);
+  background-color: rgba(240, 120, 100, 0.12);
+}
+
+html[data-theme="dark"] :is(p[style*="color: #da5858"], p[style*="color: #9c2f1f"], p.text-red-600, p.error, p.tracking-error, p.points-error)::before {
+  background-color: #e0786a;
+  color: #1e1b18;
+}

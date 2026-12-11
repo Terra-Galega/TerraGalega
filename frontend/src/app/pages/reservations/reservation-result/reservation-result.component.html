@@ -1,0 +1,83 @@
+<!-- Página a la que vuelve Stripe después de pagar (o no) el anticipo de la reserva -->
+<div style="min-height: 100vh; background: #f5f2eb">
+  <app-navbar></app-navbar>
+
+  <main class="min-h-screen pt-32 pb-28 max-w-2xl mx-auto px-6 md:px-8">
+    <app-page-header eyebrow="Pasarela de pago" title="{{ 'reservations.reservation_result.reservation_result.anticipo_de_tu_reserva' | t }}" />
+
+    <!-- Los id los usa el tutorial "hacer una reserva" para saber qué resultado se muestra -->
+    <section id="reservation-result" class="glass-card rounded-3xl p-8 text-center" aria-live="polite">
+      @switch (view) {
+      @case ('checking') {
+      <div class="mx-auto w-10 h-10 rounded-full border-4 animate-spin"
+        style="border-color: rgba(178, 87, 31, 0.2); border-top-color: #b2571f" aria-hidden="true"></div>
+      <p class="text-[15px] text-charcoal mt-5">{{ 'reservations.reservation_result.reservation_result.confirmando_el_pago_del_anticipo_con_stripe' | t }}</p>
+      <p class="text-sm mt-1" style="color: rgba(44, 44, 44, 0.6)">{{ 'reservations.reservation_result.reservation_result.no_cierres_esta_pagina' | t }}</p>
+      }
+
+      @case ('paid') {
+      <h2 class="font-serif text-xl font-semibold text-charcoal">{{ 'checkout.checkout_result.checkout_result.pago_aprobado' | t }}</h2>
+      <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+        {{ 'reservations.reservation_result.reservation_result.recibimos_el_anticipo_tu_reserva_quedo_confirmada' | t }}
+      </p>
+      @if (reservation) {
+      <dl class="mt-5 inline-grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-left text-sm" style="color: rgba(44, 44, 44, 0.75)">
+        <dt class="font-medium">{{ 'reservations.reservations.tu_reserva' | t }}</dt><dd>{{ reservation.name }}</dd>
+        <dt class="font-medium">{{ 'reservations.reservations.fecha' | t }}</dt><dd>{{ dateLabel(reservation.date) }}</dd>
+        <dt class="font-medium">{{ 'reservations.reservations.hora' | t }}</dt><dd>{{ reservation.time.slice(0, 5) }}</dd>
+        <dt class="font-medium">{{ 'reservations.reservation_result.reservation_result.anticipo_pagado' | t }}</dt><dd>{{ money(reservation.depositAmount) }}</dd>
+      </dl>
+      }
+      <div id="result-paid" class="mt-6 flex justify-center">
+        <app-button (click)="goToReservations()">{{ 'reservations.reservation_result.reservation_result.ver_mi_reserva' | t }}</app-button>
+      </div>
+      }
+
+      @case ('abandoned') {
+      <h2 class="font-serif text-xl font-semibold text-charcoal">{{ 'reservations.reservation_result.reservation_result.no_completaste_el_pago' | t }}</h2>
+      <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+        {{ 'reservations.reservation_result.reservation_result.tu_mesa_sigue_apartada_unos_minutos_puedes_volver_a_la_' | t }}
+      </p>
+      <div id="result-abandoned" class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <app-button [disabled]="busy" (click)="payAgain()">{{ 'reservations.reservation_result.reservation_result.volver_a_pagar' | t }}</app-button>
+        <app-button variant="danger" [disabled]="busy" (click)="cancelReservation()">
+          {{ busy ? 'Cancelando…' : 'Cancelar reserva' }}
+        </app-button>
+      </div>
+      }
+
+      @case ('waiting') {
+      <h2 class="font-serif text-xl font-semibold text-charcoal">{{ 'reservations.reservation_result.reservation_result.seguimos_esperando_a_stripe' | t }}</h2>
+      <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+        {{ 'reservations.reservation_result.reservation_result.si_ya_pagaste_la_confirmacion_puede_tardar_un_poco_si_n' | t }}
+      </p>
+      <div id="result-waiting" class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <app-button (click)="check()">{{ 'reservations.reservation_result.reservation_result.consultar_de_nuevo' | t }}</app-button>
+        <app-button variant="neutral" (click)="payAgain()">{{ 'reservations.reservation_result.reservation_result.ir_a_la_pasarela' | t }}</app-button>
+      </div>
+      }
+
+      @case ('expired') {
+      <h2 class="font-serif text-xl font-semibold text-charcoal">{{ 'reservations.reservation_result.reservation_result.el_tiempo_para_pagar_termino' | t }}</h2>
+      <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+        {{ 'reservations.reservation_result.reservation_result.no_se_hizo_ningun_cobro_y_la_mesa_se_libero_puedes_hace' | t }}
+      </p>
+      <div id="result-expired" class="mt-6">
+        <app-button (click)="goToReservations()">{{ 'reservations.reservation_result.reservation_result.hacer_otra_reserva' | t }}</app-button>
+      </div>
+      }
+
+      @case ('error') {
+      <h2 class="font-serif text-xl font-semibold text-charcoal">{{ 'reservations.reservation_result.reservation_result.algo_salio_mal' | t }}</h2>
+      <p class="text-[15px] mt-2" style="color: #8a2222">{{ errorMessage | t }}</p>
+      <div id="result-error" class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <app-button (click)="check()">{{ 'reservations.reservation_result.reservation_result.reintentar' | t }}</app-button>
+        <app-button variant="neutral" (click)="goToReservations()">{{ 'reservations.reservation_result.reservation_result.ir_a_reservas' | t }}</app-button>
+      </div>
+      }
+      }
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

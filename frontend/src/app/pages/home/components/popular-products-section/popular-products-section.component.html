@@ -1,0 +1,37 @@
+<!-- Sección de productos populares. -->
+<section id="menu" class="section-y section-y--join bg-cream">
+  <div class="max-w-7xl mx-auto px-6">
+    <app-section-heading appReveal [tight]="true" eyebrow="Más solicitados" title="{{ 'home.popular_products_section.popular_products_section.favoritos_de_la_casa' | t }}" />
+  </div>
+  <div appReveal class="mx-auto px-6" [class.max-w-7xl]="!animated" [class.wide]="animated">
+
+    @if (!animated) {
+    <!-- Hasta 6 favoritos: cuadrícula fija de 1, 2 o 3 columnas según la pantalla. Las tarjetas
+         de una fila miden lo mismo y sus precios quedan alineados abajo. -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (product of all; track product.id) {
+      <app-product-card [product]="product" />
+      }
+    </div>
+    } @else {
+    <!-- Más de 6: dos filas en movimiento, algo más anchas que el resto de la página. Cada fila
+         repite sus platos dos veces para que el recorrido no tenga cortes; la copia se oculta a
+         los lectores de pantalla, pero se puede pulsar igual para abrir el plato. -->
+    <div class="rows">
+      @for (row of [topRow, bottomRow]; track $index) {
+      <div class="row" [class.reverse]="$index === 1">
+        <div class="track" [style.animation-duration]="durationOf(row)">
+          @for (copy of [0, 1]; track copy) {
+          @for (product of row; track product.id) {
+          <div class="item" [attr.aria-hidden]="copy === 1 ? 'true' : null">
+            <app-product-card [product]="product" [focusable]="copy === 0" />
+          </div>
+          }
+          }
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+</section>

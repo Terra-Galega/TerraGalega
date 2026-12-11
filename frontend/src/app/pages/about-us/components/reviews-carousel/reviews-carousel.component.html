@@ -1,0 +1,13 @@
+<div class="max-w-7xl mx-auto px-6">
+  <!-- Encabezado con etiqueta superior y título -->
+  <app-section-heading
+    eyebrow="Opiniones"
+    title="{{ 'about_us.reviews_carousel.reviews_carousel.lo_que_dicen_nuestros_clientes' | t }}"
+  />
+</div>
+
+<!-- Reseñas de los clientes en carrusel -->
+<app-reviews-track />
+
+<!-- Botón para escribir o editar la reseña propia -->
+<app-review-cta class="mt-12 px-6" redirect="aboutUs" />

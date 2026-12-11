@@ -1,0 +1,250 @@
+@if (isClient()) {
+  <div class="chat-root">
+    @if (open()) {
+      <section
+        id="chat-panel"
+        class="chat-panel"
+        role="dialog"
+        [attr.aria-label]="'chat.title' | t"
+        (keydown.escape)="toggle()"
+      >
+        <header class="chat-header">
+          <div class="chat-header-info">
+            <img class="chat-avatar" src="/images/galleguito.svg" alt="" aria-hidden="true" />
+            <div>
+              <p class="chat-title">{{ 'chat.title' | t }}</p>
+              <p class="chat-subtitle">{{ 'chat.subtitle' | t }}</p>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            @if (bubbles().length > 0) {
+              <button
+                type="button"
+                class="chat-icon-btn"
+                [attr.aria-label]="'chat.new_conversation' | t"
+                [disabled]="sending()"
+                (click)="reset()"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.6m14.8 2A8 8 0 004.6 9m0 0H9m11 11v-5h-.6m0 0a8 8 0 01-15.4-2m15.4 2H15"
+                  />
+                </svg>
+              </button>
+            }
+            <button
+              type="button"
+              class="chat-icon-btn"
+              [attr.aria-label]="'chat.close' | t"
+              (click)="toggle()"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div #messages class="chat-messages" aria-live="polite">
+          <div class="chat-bubble chat-bubble--model">
+            {{ 'chat.hello' | t }}{{ firstName() ? ", " + firstName() : "" }}! {{ 'chat.intro' | t }}
+          </div>
+
+          @if (bubbles().length === 0) {
+            <div class="chat-suggestions">
+              @for (s of suggestions; track s) {
+                <button type="button" class="chat-chip" (click)="send(s)">
+                  {{ s | t }}
+                </button>
+              }
+            </div>
+          }
+
+          @for (b of bubbles(); track $index) {
+            <div
+              class="chat-bubble"
+              [class.chat-bubble--user]="b.role === 'user'"
+              [class.chat-bubble--model]="b.role === 'model'"
+              [class.chat-bubble--error]="b.error"
+              [innerHTML]="format(b.text)"
+            ></div>
+
+            @if (b.reservation; as r) {
+              <div class="chat-reservation">
+                <p class="chat-reservation-title">{{ r.name }}</p>
+                <p class="chat-reservation-line">
+                  {{ formatDate(r.date) }} - {{ r.time.slice(0, 5) }}
+                </p>
+                <p class="chat-reservation-line">
+                  {{ r.seats }} {{ (r.seats === 1 ? 'chat.person' : 'chat.people') | t }} -
+                  {{ 'chat.table' | t }} {{ r.tableId }} ({{ 'chat.floor' | t }} {{ r.floor }})
+                </p>
+
+                @if (r.paymentState === "PENDING" && r.checkoutUrl) {
+                  <button
+                    type="button"
+                    class="chat-pay"
+                    (click)="pay(r.checkoutUrl)"
+                  >
+                    {{ 'chat.pay_deposit' | t }} {{ money(r.depositAmount) }}
+                  </button>
+                  <p class="chat-note">
+                    {{ 'chat.payment_note' | t }}
+                  </p>
+                } @else if (r.paymentState === "PAID") {
+                  <p class="chat-paid">✓ {{ 'chat.paid' | t }}</p>
+                  <a
+                    routerLink="/reservations"
+                    class="chat-link"
+                    (click)="open.set(false)"
+                    >{{ 'chat.view_reservation' | t }}</a
+                  >
+                }
+              </div>
+            }
+          }
+
+          @if (sending()) {
+            <div
+              class="chat-bubble chat-bubble--model chat-typing"
+              [attr.aria-label]="'chat.typing' | t"
+            >
+              <span></span><span></span><span></span>
+            </div>
+          }
+        </div>
+
+        <form class="chat-form" (submit)="$event.preventDefault(); send()">
+          <textarea
+            #input
+            rows="1"
+            class="chat-input"
+            placeholder="{{ 'chat.placeholder' | t }}"
+            [attr.aria-label]="'chat.message_label' | t"
+            [maxLength]="maxLength"
+            [value]="draft()"
+            (input)="draft.set($any($event.target).value)"
+            (keydown)="onKeydown($event)"
+          ></textarea>
+          <button
+            type="submit"
+            class="chat-send"
+            [attr.aria-label]="'chat.send' | t"
+            [disabled]="sending() || !draft().trim()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 12h14M13 6l6 6-6 6"
+              />
+            </svg>
+          </button>
+        </form>
+      </section>
+    }
+        <!-- Chat con el operador: mismo espacio que Galleguito -->
+    @if (operatorOrderId(); as chatOrderId) {
+      <app-order-chat
+        [orderId]="chatOrderId"
+        role="CLIENT"
+        [orderOptions]="chatOrderIds()"
+        (orderChange)="hub.switchTo($event)"
+        (seen)="hub.markSeen(chatOrderId, $event)"
+        (closed)="closeOperator()"
+      ></app-order-chat>
+    }
+
+    <!-- Opciones que salen hacia arriba del botón flotante -->
+    @if (menuOpen()) {
+      <div
+        id="chat-menu"
+        class="chat-menu"
+        role="group"
+        [attr.aria-label]="'order_chat.menu_label' | t"
+        (keydown.escape)="closeMenu()"
+      >
+        @if (hasOperatorChat()) {
+          <button type="button" class="chat-menu-item" (click)="openOperator()">
+            <span class="chat-menu-label">{{ 'order_chat.menu_operator' | t }}</span>
+            <span class="chat-menu-btn chat-menu-btn--operator" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M3 14v-2a9 9 0 0118 0v2" />
+                <path d="M21 15a2 2 0 01-2 2h-1v-5h1a2 2 0 012 2zM3 15a2 2 0 002 2h1v-5H5a2 2 0 00-2 2z" />
+                <path d="M18 17v1a3 3 0 01-3 3h-3" />
+              </svg>
+              @if (hub.hasUnread()) {
+                <span class="chat-dot"></span>
+              }
+            </span>
+            @if (hub.hasUnread()) {
+              <span class="cdk-visually-hidden">{{ 'order_chat.new_messages' | t }}</span>
+            }
+          </button>
+        }
+
+        <button #botOption type="button" class="chat-menu-item" (click)="openBot()">
+          <span class="chat-menu-label">{{ 'chat.title' | t }}</span>
+          <span class="chat-menu-btn chat-menu-btn--bot" aria-hidden="true">
+            <img src="/images/galleguito.svg" alt="" />
+          </span>
+        </button>
+      </div>
+    }
+
+    <button
+      #fab
+      id="chat-fab"
+      type="button"
+      class="chat-fab"
+      [attr.aria-controls]="open() ? 'chat-panel' : menuOpen() ? 'chat-menu' : null"
+      [attr.aria-expanded]="menuOpen() || anyPanelOpen()"
+      [attr.aria-label]="(anyPanelOpen() ? 'chat.close' : menuOpen() ? 'order_chat.menu_close' : 'chat.open') | t"
+      (click)="onFabClick()"
+    >
+      @if (anyPanelOpen() || menuOpen()) {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+          />
+        </svg>
+        @if (hub.hasUnread()) {
+          <span class="chat-dot" aria-hidden="true"></span>
+          <span class="cdk-visually-hidden">{{ 'order_chat.new_messages' | t }}</span>
+        }
+      }
+    </button>
+  </div>
+}

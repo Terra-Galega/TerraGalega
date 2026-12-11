@@ -1,0 +1,77 @@
+<!-- Fondo oscuro que cubre toda la pantalla y centra la ventana -->
+<div
+  class="fixed inset-0 z-50 sheet-overlay flex items-center justify-center p-4"
+  style="background-color: rgba(44, 44, 44, 0.55)"
+>
+  <!-- Ventana: si el formulario es muy alto, se desplaza por dentro -->
+  <div appDialog
+    class="sheet-window bg-cream w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl p-8 relative"
+  >
+    <!-- Encabezado: el título cambia según se edite o se cree -->
+    <div class="flex items-center justify-between mb-7">
+      <h2 class="font-serif text-2xl font-semibold text-charcoal">
+        {{ category ? "Editar categoría" : "Añadir categoría" }}
+      </h2>
+
+      <!-- Botón X para cerrar -->
+      <app-icon-button [danger]="true" variant="soft" label="Cerrar" (click)="close()">
+        <svg aria-hidden="true" focusable="false"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </app-icon-button>
+    </div>
+
+    <div class="space-y-4">
+      <!-- Nombre -->
+      <app-form-field label="Nombre">
+        <input
+          type="text"
+          [value]="name"
+          (input)="setName($event)"
+          required
+          placeholder="Nombre de la categoría"
+          class="input-field w-full px-4 py-3 rounded-full text-sm text-charcoal"
+        />
+      </app-form-field>
+
+      <!-- Descripción -->
+      <app-form-field label="Descripción">
+        <textarea
+          [value]="description"
+          (input)="setDescription($event)"
+          rows="3"
+          placeholder="Descripción de la categoría…"
+          class="input-field w-full px-4 py-3 rounded-3xl text-sm text-charcoal resize-none"
+        ></textarea>
+      </app-form-field>
+
+      <!-- Error de validación o del servidor -->
+      @if (errorMessage) {
+        <p class="text-sm" style="color: #da5858">{{ errorMessage }}</p>
+      }
+
+      <!-- Botones: Cancelar y Guardar -->
+      <div class="flex gap-3 pt-2">
+        <app-button
+          class="flex-1"
+          variant="danger"
+          [fullWidth]="true"
+          (click)="close()"
+        >
+          Cancelar
+        </app-button>
+
+        <app-button class="flex-1" [fullWidth]="true" (click)="save()">
+          {{ category ? "Guardar cambios" : "Añadir categoría" }}
+        </app-button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,130 @@
+<!-- Columna a pantalla completa: el contenido ocupa el espacio libre y el pie queda abajo
+     sin obligar a hacer scroll para ver la tarjeta -->
+<div class="min-h-screen flex flex-col">
+<app-navbar></app-navbar>
+
+<main class="flex-1 flex items-center justify-center px-6 pt-28 pb-16">
+  <div class="w-full max-w-md mx-auto text-center">
+    <!-- Altura mínima común: la tarjeta no salta al pasar de "confirmando" a "listo" -->
+    <div class="glass-card rounded-3xl p-6 md:p-10 min-h-[22rem] flex flex-col justify-center">
+      @switch (state) {
+        <!-- Confirmando -->
+        @case ("loading") {
+          <div
+            class="w-12 h-12 mx-auto mb-6 rounded-full animate-spin"
+            role="status"
+            aria-hidden="true"
+            style="border: 3px solid rgba(178, 87, 31, 0.2); border-top-color: #b2571f"
+          ></div>
+          <p
+            class="text-[12px] tracking-widest uppercase mb-3"
+            style="color: rgba(44, 44, 44, 0.38)"
+          >
+            {{ 'verify_email.verify_email.un_momento' | t }}
+          </p>
+          <h1 class="font-serif text-3xl font-semibold text-charcoal mb-4">
+            {{ 'verify_email.verify_email.confirmando_tu_correo' | t }}
+          </h1>
+          <p class="text-sm" style="color: rgba(44, 44, 44, 0.62)">
+            {{ 'verify_email.verify_email.estamos_validando_tu_enlace' | t }}
+          </p>
+        }
+
+        <!-- Correo confirmado -->
+        @case ("success") {
+          <div
+            class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
+            style="background: linear-gradient(135deg, #5f7f4f 0%, #3f5c33 100%)"
+          >
+            <svg aria-hidden="true" focusable="false"
+              class="w-8 h-8 text-cream"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4.5 12.75l6 6 9-13.5"
+              />
+            </svg>
+          </div>
+          <p
+            class="text-[12px] tracking-widest uppercase mb-3"
+            style="color: rgba(44, 44, 44, 0.38)"
+          >
+            {{ 'verify_email.verify_email.cuenta_activada' | t }}
+          </p>
+          <h1 class="font-serif text-3xl font-semibold text-charcoal mb-4">
+            {{ 'verify_email.verify_email.correo_confirmado' | t }}
+          </h1>
+          <p
+            id="verify-message"
+            class="text-sm leading-relaxed mb-8"
+            style="color: rgba(44, 44, 44, 0.62)"
+          >
+            {{ message | t }}
+          </p>
+          <app-button size="lg" [fullWidth]="true" (click)="goLogin()"
+            >{{ 'verify_email.verify_email.iniciar_sesion' | t }}</app-button
+          >
+        }
+
+        <!-- Enlace inválido, vencido o ya usado -->
+        @case ("error") {
+          <div
+            class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
+            style="
+              background: linear-gradient(135deg, #b2571f 0%, #8a2222 100%);
+              box-shadow: 0 4px 20px rgba(178, 87, 31, 0.3);
+            "
+          >
+            <svg aria-hidden="true" focusable="false"
+              class="w-8 h-8 text-cream"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.8"
+                d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+          <p
+            class="text-[12px] tracking-widest uppercase mb-3"
+            style="color: rgba(44, 44, 44, 0.38)"
+          >
+            {{ 'verify_email.verify_email.no_pudimos_confirmar' | t }}
+          </p>
+          <h1 class="font-serif text-3xl font-semibold text-charcoal mb-4">
+            {{ 'verify_email.verify_email.enlace_no_valido' | t }}
+          </h1>
+          <p
+            id="verify-message"
+            class="text-sm leading-relaxed mb-8"
+            style="color: rgba(44, 44, 44, 0.62)"
+          >
+            {{ message | t }}
+          </p>
+          <app-button size="lg" [fullWidth]="true" (click)="goLogin()"
+            >{{ 'verify_email.verify_email.ir_a_iniciar_sesion' | t }}</app-button
+          >
+          <button
+            type="button"
+            (click)="goHome()"
+            class="inline-flex items-center gap-2 text-[13px] font-medium text-charcoal/45 hover:text-charcoal mt-5 transition-colors"
+          >
+            {{ 'verify_email.verify_email.volver_al_inicio' | t }}
+          </button>
+        }
+      }
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>
+</div>

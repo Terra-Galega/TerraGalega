@@ -1,0 +1,88 @@
+<!-- Muestra el aviso cuando el servicio tiene una notificación activa -->
+@if (toastService.toast(); as current) {
+<!-- @for con un solo elemento: cada aviso nuevo crea el elemento otra vez y repite la animación -->
+@for (toast of [current]; track toast) {
+  <!-- Contenedor principal de la notificación, ubicado en la parte inferior de la pantalla -->
+  <div
+    class="toast fixed left-1/2 bottom-8 z-50 w-[calc(100%-2rem)] max-w-md flex items-center gap-4 rounded-2xl pl-4 pr-3 py-3.5"
+    style="
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(44, 44, 44, 0.08);
+      box-shadow: 0 12px 40px rgba(44, 44, 44, 0.18), 0 2px 6px rgba(44, 44, 44, 0.06);
+    "
+    [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+    aria-live="polite"
+  >
+    <!-- Icono: check verde si la acción salió bien, signo de exclamación rojo si falló -->
+    <span
+      class="toast-icon w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+      [style.background-color]="toast.type === 'error' ? '#9c2f1f' : '#556141'"
+    >
+      <svg aria-hidden="true" focusable="false"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        @if (toast.type === 'error') {
+        <path d="M12 7v6M12 17h.01" />
+        } @else {
+        <path d="M5 13l4 4L19 7" />
+        }
+      </svg>
+    </span>
+
+    <!-- Muestra el título y, si existe, el mensaje de la notificación -->
+    <div class="min-w-0 flex-1">
+      <p class="text-[15px] font-semibold text-charcoal">{{ toast.title }}</p>
+
+      <!-- El mensaje adicional solo aparece cuando tiene contenido -->
+      @if (toast.message) {
+        <p class="text-sm" style="color: rgba(44, 44, 44, 0.65)">
+          {{ toast.message }}
+        </p>
+      }
+    </div>
+
+    <!-- Acción opcional (p. ej. "Ver carrito"): la ejecuta y cierra el aviso -->
+    @if (toast.action; as action) {
+      <button
+        type="button"
+        id="toast-action"
+        class="toast-action flex-shrink-0 min-h-[44px] px-3 rounded-full text-sm font-semibold"
+        style="color: #b2571f"
+        (click)="action.run(); toastService.close()"
+      >
+        {{ action.label }}
+      </button>
+    }
+
+    <!-- Botón para cerrar la notificación mediante el servicio -->
+    <button
+      type="button"
+      class="close-x w-8 h-8 flex-shrink-0"
+      [attr.aria-label]="'toast.toast.cerrar_aviso' | t"
+      (click)="toastService.close()"
+    >
+      <!-- Icono de cierre -->
+      <svg aria-hidden="true" focusable="false"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <path d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+}
+}

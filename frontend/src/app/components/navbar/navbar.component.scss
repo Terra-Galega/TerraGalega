@@ -1,0 +1,470 @@
+// TIPOGRAFÍAS DEL LOGO
+
+// Las fuentes del logo se cargan desde Google Fonts en styles.scss.
+// Fuente cursiva (Pinyon Script) para la palabra 'Terra'.
+.font-terra {
+  font-family: "Pinyon Script", cursive;
+}
+
+// Fuente con serifa (Droid Serif) para la palabra 'Galega'.
+.font-galega {
+  font-family: "Droid Serif", serif;
+}
+
+// Hace que el contenedor <app-navbar> se comporte como un bloque.
+:host {
+  display: block;
+}
+
+// BARRA DE NAVEGACIÓN FLOTANTE
+
+/*
+  Estado inicial:
+  transparente sobre la imagen del hero (parece que no hay barra).
+  Los valores de blur, borde y sombra están a "cero" para que
+  la transición hacia el vidrio sea suave.
+ */
+
+.nav-bar {
+  // Color del rectángulo del enlace activo (gris translúcido sobre el vidrio). Ajusta aquí la intensidad.
+  --nav-active-bg: rgba(44, 44, 44, 0.13);
+
+  // Flotante: separada de los bordes y centrada. Casi todo el ancho de la pantalla.
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  // Deja 24px a cada lado para que no quede pegada al borde de la pantalla.
+  width: calc(100% - 48px);
+  z-index: 50;
+
+  // Píldora (radio = mitad del alto de la barra en modo vidrio, 68px).
+  border-radius: 34px;
+
+  // En escritorio NO se recorta, para que el logo agrandado no se corte (solo móvil recorta, ver abajo).
+  overflow: visible;
+
+  background-color: transparent;
+  backdrop-filter: blur(0px) saturate(100%);
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+  border: 1px solid transparent;
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+
+  // Nombre para el fundido entre páginas: la barra se mantiene en su sitio mientras cambia la página
+  view-transition-name: nav-bar;
+
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    backdrop-filter 0.4s ease,
+    -webkit-backdrop-filter 0.4s ease;
+}
+
+/*
+  Estado "stayed":
+  vidrio esmerilado claro (el mismo color de antes) con sombra alrededor.
+
+  Se activa:
+
+  - en Home después de hacer scroll
+  - siempre en las demás páginas
+ */
+
+.nav-bar.nav-bar--stayed {
+  background-color: rgba(206, 206, 206, 0.505);
+
+  // Efecto de vidrio esmerilado: desenfoca y satura lo que queda detrás de la barra.
+  backdrop-filter: blur(35px) saturate(180%);
+  // Prefijo necesario para que el efecto funcione en Safari.
+  -webkit-backdrop-filter: blur(35px) saturate(180%);
+
+  // Bordes claros arriba y a los lados simulan el canto de un cristal; el inferior es oscuro y sutil.
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  border-left: 1px solid rgba(255, 255, 255, 0.4);
+  border-right: 1px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 1px solid rgba(75, 75, 75, 0.12);
+
+  // Sombra alrededor de toda la barra: aro fino, sombra principal hacia abajo y halo suave en todos los lados.
+  box-shadow:
+    0 0 0 1px rgba(44, 44, 44, 0.05),
+    0 8px 32px rgba(0, 0, 0, 0.22),
+    0 0 18px rgba(0, 0, 0, 0.1);
+}
+
+// ALTURA DE LA BARRA Y TAMAÑO DEL LOGO
+
+/*
+  Al inicio de Home la fila es más alta y el logo se ve grande.
+  Al hacer scroll (stayed) la fila baja a 80px y el logo vuelve a su tamaño normal.
+ */
+
+.nav-row {
+  height: 6rem;
+  transition: height 0.4s ease;
+}
+
+.nav-bar.nav-bar--stayed .nav-row {
+  height: 4.25rem;
+}
+
+/*
+  Escritorio: el logo se escala sin mover el resto de la rejilla.
+  translateY lo baja unos píxeles: la cursiva de "Terra" sobresale por arriba
+  y, sin esto, el logo se ve más alto que el texto de los enlaces.
+ */
+.logo-wrap {
+  transform: translateY(9px) scale(1.3);
+  transform-origin: center;
+  transition: transform 0.4s ease;
+}
+
+@media (min-width: 1280px) {
+  .logo-wrap {
+    transform: translateY(10px) scale(1.45);
+  }
+}
+
+.nav-bar.nav-bar--stayed .logo-wrap {
+  transform: translateY(6px) scale(0.9);
+}
+
+// Home arriba del todo: el logo de la barra se esconde mientras el del hero sube hacia aquí,
+// y aparece fundiéndose cuando llega.
+.logo-wrap a,
+.logo-wrap-mobile {
+  transition: opacity 0.3s ease, transform 0.3s;
+}
+
+.nav-bar.nav-bar--logo-away .logo-wrap a,
+.nav-bar.nav-bar--logo-away .logo-wrap-mobile {
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Mientras el logo del hero sube, la barra ya tiene el alto y la escala del logo de su estado
+// final (aunque siga transparente): así las palabras llegan justo a donde se quedan y, al
+// fundirse con el logo de la barra, nada salta.
+.nav-bar.nav-bar--logo-away .nav-row {
+  height: 4.25rem;
+}
+
+.nav-bar.nav-bar--logo-away .logo-wrap {
+  transform: translateY(6px) scale(0.9);
+}
+
+.nav-bar.nav-bar--logo-away .nav-row-mobile {
+  height: 3.5rem;
+}
+
+.nav-bar.nav-bar--logo-away .logo-wrap-mobile {
+  transform: scale(0.92);
+}
+
+// Móvil: misma idea, más discreta.
+.nav-row-mobile {
+  height: 4.5rem;
+  transition: height 0.4s ease;
+}
+
+.nav-bar.nav-bar--stayed .nav-row-mobile {
+  height: 3.5rem;
+}
+
+.logo-wrap-mobile {
+  transform: scale(1.25);
+  transform-origin: left center;
+  transition: transform 0.4s ease;
+}
+
+.nav-bar.nav-bar--stayed .logo-wrap-mobile {
+  transform: scale(0.92);
+}
+
+// Móvil: radio y márgenes algo menores (alto 56px en modo vidrio). Aquí sí se recorta el menú desplegado.
+@media (max-width: 767px) {
+  .nav-bar {
+    top: 10px;
+    width: calc(100% - 20px);
+    border-radius: 28px;
+    overflow: visible;  
+  }
+}
+
+// MENÚ MÓVIL DESPLEGADO
+
+// Siempre oscuro, esté o no la navbar en modo stayed (así se leen los enlaces claros).
+#mobile-menu {
+  background-color: rgba(44, 44, 44, 0.97);
+  border-radius: 0 0 28px 28px;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+// ENLACES DE NAVEGACIÓN
+
+/*
+ Estado normal:
+ enlaces claros sobre el hero.
+ */
+
+.link-nav {
+  color: rgba(245, 242, 235, 0.85);
+
+  transition: color 0.2s;
+}
+
+// Hover sobre el hero.
+
+.link-nav:hover {
+  color: #f5f2eb;
+}
+
+// Enlaces cuando la navbar está en modo stayed.
+
+.nav-bar.nav-bar--stayed .link-nav {
+  color: rgba(44, 44, 44, 0.62);
+}
+
+// Hover cuando la navbar está en modo stayed.
+
+.nav-bar.nav-bar--stayed .link-nav:hover {
+  color: #2c2c2c;
+}
+
+/*
+  Los enlaces de texto de escritorio tienen relleno propio para poder
+  mostrar el rectángulo del enlace activo sin que el resto se mueva.
+  (El botón del carrito se excluye.)
+ */
+.nav-row a.link-nav,
+.nav-row span.link-nav {
+  // El texto se centra en la píldora en ambos ejes. El espaciado entre letras (0.18em)
+  // también se añade después de la última letra, así que el relleno izquierdo lleva
+  // ese mismo extra para que el texto quede centrado.
+  --link-pad-y: 0.5rem;
+  --link-pad-x: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: var(--link-pad-y) var(--link-pad-x) var(--link-pad-y) calc(var(--link-pad-x) + 0.18em);
+  border-radius: 9999px;
+
+  transition:
+    color 0.2s,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/*
+  Botón del carrito: círculo perfecto, con el mismo hover y estado activo
+  (cuando el panel del carrito está abierto) que los enlaces.
+ */
+.nav-row button.link-nav {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 9999px;
+
+  // Quita el recuadro cuadrado por defecto del navegador al hacer clic.
+  outline: none;
+
+  transition:
+    color 0.2s,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+// Con teclado (Tab) se mantiene un aro redondo visible, por accesibilidad.
+.nav-row button.link-nav:focus-visible {
+  box-shadow: 0 0 0 2px rgba(44, 44, 44, 0.35);
+}
+
+@media (min-width: 1024px) {
+
+  .nav-row a.link-nav,
+  .nav-row span.link-nav {
+    --link-pad-y: 0.55rem;
+    --link-pad-x: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+
+  .nav-row a.link-nav,
+  .nav-row span.link-nav {
+    --link-pad-y: 0.6rem;
+    --link-pad-x: 1.25rem;
+  }
+}
+
+// Hover suave en los enlaces que no están activos. El contenedor del menú de
+// configuración se excluye: su botón redondo ya pinta su propio círculo, y aquí
+// salía un cuadrado gris detrás.
+.nav-bar.nav-bar--stayed .nav-row .link-nav:hover:not(.active):not(app-settings-menu) {
+  background-color: rgba(44, 44, 44, 0.06);
+}
+
+/*
+  Enlace activo (la página donde estás):
+  rectángulo redondeado gris, con el texto en el gris oscuro de la paleta (#2c2c2c).
+ */
+.nav-bar.nav-bar--stayed .nav-row .link-nav.active {
+  color: #2c2c2c !important;
+  background-color: var(--nav-active-bg);
+
+  // Brillo arriba y sombra abajo, como el botón seleccionado de la barra móvil.
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+// Fila del menú móvil: alto mínimo de 44 px para pulsarla con el dedo.
+.mobile-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+}
+
+// Página actual dentro del menú móvil
+#mobile-menu .mobile-link.active {
+  color: #d99a21 !important;
+}
+
+// El menú no puede ser más alto que la pantalla: si no cabe (móvil en horizontal), se desplaza.
+#mobile-menu {
+  max-height: calc(100dvh - 5.5rem);
+  overflow-y: auto;
+}
+
+// Los enlaces del menú móvil desplegado se mantienen claros sobre su fondo oscuro.
+
+#mobile-menu .link-nav {
+  color: rgba(245, 242, 235, 0.78) !important;
+}
+
+#mobile-menu .link-nav:hover {
+  color: #f5f2eb !important;
+}
+
+//  LOGO TERRA GALEGA
+
+.nav-bar .logo-terra {
+  color: #f5f2eb;
+
+  transition: color 0.3s;
+}
+
+.nav-bar .logo-galega {
+  color: #f5f2eb;
+
+  transition: color 0.3s;
+}
+
+//Logo cuando la navbar está en modo stayed.
+
+.nav-bar.nav-bar--stayed .logo-terra {
+  color: #b2571f;
+}
+
+.nav-bar.nav-bar--stayed .logo-galega {
+  color: #2c2c2c;
+}
+
+// Botón "Iniciar sesión" del menú móvil (mismo degradado que los botones principales)
+#mobile-menu .btn-terra {
+  background: linear-gradient(135deg, #b2571f 0%, #8a2222 100%);
+  border: 0;
+}
+
+// TEMA OSCURO
+// Va aquí (y no en styles.scss) porque los estilos de este componente llevan el atributo de
+// encapsulación de Angular y ganan en especificidad a cualquier regla global.
+// :host-context mira si <html> tiene data-theme="dark" (lo pone ThemeService).
+:host-context(html[data-theme="dark"]) {
+  .nav-bar {
+    --nav-active-bg: rgba(255, 255, 255, 0.12);
+  }
+
+  // Vidrio oscuro en lugar del gris claro
+  .nav-bar.nav-bar--stayed {
+    background-color: rgba(27, 25, 22, 0.72);
+    border-top-color: rgba(255, 255, 255, 0.12);
+    border-left-color: rgba(255, 255, 255, 0.06);
+    border-right-color: rgba(255, 255, 255, 0.06);
+    border-bottom-color: rgba(0, 0, 0, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.05),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .nav-bar.nav-bar--stayed .link-nav {
+    color: rgba(245, 242, 235, 0.72);
+  }
+
+  .nav-bar.nav-bar--stayed .link-nav:hover {
+    color: #f5f2eb;
+  }
+
+  .nav-bar.nav-bar--stayed .nav-row .link-nav:hover:not(.active):not(app-settings-menu) {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-bar.nav-bar--stayed .nav-row .link-nav.active {
+    color: #f5f2eb !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .nav-row button.link-nav:focus-visible {
+    box-shadow: 0 0 0 2px rgba(245, 242, 235, 0.45);
+  }
+
+  .nav-bar.nav-bar--stayed .logo-terra {
+    color: #e58e57;
+  }
+
+  .nav-bar.nav-bar--stayed .logo-galega {
+    color: #f5f2eb;
+  }
+
+  #mobile-menu {
+    background-color: rgba(27, 25, 22, 0.97);
+  }
+
+  // Panel de notificaciones (campanita): superficie oscura con sombra profunda.
+  // Los textos, bordes y el fondo bg-white ya los adapta el bloque oscuro de styles.scss.
+  #notification-panel {
+    background-color: #262320 !important;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 16px 40px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  // Notificación sin leer: el tinte terracota se intensifica un poco para notarse sobre oscuro
+  #notification-panel [style*="background-color: rgba(178, 87, 31, 0.06)"] {
+    background-color: rgba(229, 142, 87, 0.12) !important;
+  }
+}
+
+// "Cerrar sesión" del menú móvil: misma fila que los enlaces, texto rojo discreto.
+// El panel del menú móvil es oscuro en los dos temas, así que el rojo es claro para leerse.
+.mobile-signout {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  color: #f0a08f !important;
+}
+
+.mobile-signout:hover {
+  color: #ffc2b4 !important;
+}

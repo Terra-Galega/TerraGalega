@@ -1,0 +1,16 @@
+<!-- Barra de navegación superior. -->
+<app-navbar />
+<!-- Portada con imagen de fondo y el logo, que sube hasta la navbar al bajar. -->
+<app-hero-section />
+<!-- Carrusel de anuncios del admin. Si no hay anuncios, se muestra la franja de contacto de siempre. -->
+<app-announcements-section [announcements]="announcements" />
+<!-- Productos más solicitados; recibe la lista ya filtrada desde el componente. -->
+<app-popular-products-section [products]="popularProducts" />
+<!-- Resumen de la historia del restaurante con estadísticas. -->
+<app-story-section />
+<!-- Opiniones de la crítica gastronómica. -->
+<app-testimonials-section />
+<!-- Pie de página. -->
+<app-footer />
+<!-- Botón flotante a la derecha que inicia el tutorial de hacer un pedido. -->
+<app-tutorial-fab />

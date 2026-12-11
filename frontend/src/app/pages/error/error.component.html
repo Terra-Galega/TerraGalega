@@ -1,0 +1,81 @@
+<!-- Muestra la barra de navegación cuando el usuario no tiene acceso a un panel -->
+@if (!hasPanel) {
+  <app-navbar></app-navbar>
+}
+
+<main class="min-h-screen flex items-center justify-center px-6 py-32">
+  <div class="w-full max-w-md mx-auto text-center">
+    <div class="glass-card rounded-3xl p-6 md:p-10">
+      <!-- Icono visual que representa la presencia de un error -->
+      <div
+        class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center"
+        style="
+          background: linear-gradient(135deg, #b2571f 0%, #8a2222 100%);
+          box-shadow: 0 4px 20px rgba(178, 87, 31, 0.3);
+        "
+      >
+        <svg aria-hidden="true" focusable="false"
+          class="w-8 h-8 text-cream"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+      </div>
+
+      <!-- Texto introductorio de la página de error -->
+      <p
+        class="text-[12px] tracking-widest uppercase mb-3"
+        style="color: rgba(44, 44, 44, 0.38)"
+      >
+        {{ 'error.error.algo_salio_mal' | t }}
+      </p>
+
+      <!-- Título del error definido por el componente -->
+      <h1 class="font-serif text-3xl font-semibold text-charcoal mb-4">
+        {{ title }}
+      </h1>
+
+      <!-- Mensaje descriptivo del error -->
+      <p
+        class="text-sm leading-relaxed mb-8"
+        style="color: rgba(44, 44, 44, 0.62)"
+      >
+        {{ message | t }}
+      </p>
+
+      <!-- Muestra las opciones de navegación según el tipo de usuario -->
+      @if (hasPanel) {
+        <!-- Permite al administrador u operador regresar a su panel -->
+        <app-button size="lg" [fullWidth]="true" (click)="goToPanel()"
+          >{{ 'error.error.volver_al_panel' | t }}</app-button
+        >
+      } @else {
+        <!-- Permite a los demás usuarios regresar a la página principal -->
+        <app-button size="lg" [fullWidth]="true" (click)="goHome()"
+          >{{ 'error.error.volver_al_inicio' | t }}</app-button
+        >
+
+        <!-- Acceso alternativo a la carta de productos -->
+        <button
+          type="button"
+          (click)="goMenu()"
+          class="inline-flex items-center gap-2 text-[13px] font-medium text-charcoal/45 hover:text-charcoal mt-5 transition-colors"
+        >
+          {{ 'error.error.ver_la_carta' | t }}
+        </button>
+      }
+    </div>
+  </div>
+</main>
+
+<!-- Muestra el pie de página cuando el usuario no tiene acceso a un panel -->
+@if (!hasPanel) {
+  <app-footer></app-footer>
+}

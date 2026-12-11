@@ -1,0 +1,12 @@
+<div class="block">
+  <!-- Solo se dibuja la etiqueta cuando el padre ha indicado un texto. Su id se une a los
+       controles de dentro (ver form-field.component.ts) para que el lector de pantalla la lea. -->
+  @if (label) {
+  <span [id]="labelId" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/60 mb-1.5 cursor-default"
+    (click)="focusControl()">
+    {{ label }}
+  </span>
+  }
+  <!-- Aquí se proyecta el campo (input, select, textarea...) escrito dentro de <app-form-field>. -->
+  <ng-content />
+</div>

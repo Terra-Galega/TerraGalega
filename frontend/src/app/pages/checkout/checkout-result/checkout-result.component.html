@@ -1,0 +1,157 @@
+<!-- Página a la que vuelve Stripe después de pagar o de cancelar -->
+<div style="min-height: 100vh; background: #f5f2eb">
+  <app-navbar></app-navbar>
+
+  <main class="min-h-screen pt-32 pb-28 max-w-2xl mx-auto px-6 md:px-8">
+    <app-page-header eyebrow="Pasarela de pago" title="{{ 'checkout.checkout_result.checkout_result.estado_de_tu_pago' | t }}" />
+
+    <section
+      id="payment-result"
+      class="glass-card rounded-3xl p-8 text-center"
+      aria-live="polite"
+    >
+      @switch (view) {
+        @case ("checking") {
+          <div
+            class="mx-auto w-10 h-10 rounded-full border-4 animate-spin"
+            style="
+              border-color: rgba(178, 87, 31, 0.2);
+              border-top-color: #b2571f;
+            "
+            aria-hidden="true"
+          ></div>
+          <p class="text-[15px] text-charcoal mt-5">
+            {{ 'checkout.checkout_result.checkout_result.confirmando_tu_pago_con_stripe' | t }}
+          </p>
+          <p class="text-sm mt-1" style="color: rgba(44, 44, 44, 0.6)">
+            {{ 'checkout.checkout_result.checkout_result.no_cierres_esta_pagina' | t }}
+          </p>
+        }
+
+        @case ("paid") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.pago_aprobado' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+            Tu pedido #{{ payment?.orderId }} ya llegó al restaurante. Te
+            enviamos la factura electrónica a tu correo.
+          </p>
+
+          @if (invoice) {
+            <div class="mt-6 flex flex-col items-center">
+              <img
+                [src]="'data:image/png;base64,' + invoice.qrPngBase64"
+                alt="{{ 'checkout.checkout_result.checkout_result.qr_para_ver_tu_factura' | t }}"
+                width="180"
+                height="180"
+                class="rounded-2xl bg-white p-3"
+              />
+              <p class="text-sm mt-3" style="color: rgba(44, 44, 44, 0.6)">
+                {{ 'checkout.checkout_result.checkout_result.escanealo_con_tu_celular_para_ver_tu_factura_y_descarga' | t }}
+              </p>
+              <a
+                [href]="invoice.previewUrl"
+                target="_blank"
+                rel="noopener"
+                class="text-sm font-semibold mt-2 underline"
+                style="color: #b2571f"
+                >{{ 'checkout.checkout_result.checkout_result.abrir_factura' | t }}</a
+              >
+            </div>
+          }
+
+          <div class="mt-6">
+            <app-button (click)="goToOrders()">{{ 'checkout.checkout_result.checkout_result.ver_mis_pedidos' | t }}</app-button>
+          </div>
+        }
+
+        @case ("abandoned") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.no_completaste_el_pago' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+            {{ 'checkout.checkout_result.checkout_result.tu_pedido_aun_no_se_ha_enviado_al_restaurante_puedes_vo' | t }}
+          </p>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <app-button
+              id="btn-pay-again"
+              [disabled]="busy"
+              (click)="payAgain()"
+              >{{ 'checkout.checkout_result.checkout_result.volver_a_pagar' | t }}</app-button
+            >
+            <app-button
+              variant="neutral"
+              [disabled]="busy"
+              (click)="cancelPayment()"
+            >
+              {{ busy ? "Cancelando…" : "Cancelar pedido" }}
+            </app-button>
+          </div>
+        }
+
+        @case ("waiting") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.seguimos_esperando_a_stripe' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+            {{ 'checkout.checkout_result.checkout_result.si_ya_pagaste_la_confirmacion_puede_tardar_un_poco_si_n' | t }}
+          </p>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <app-button (click)="check()">{{ 'checkout.checkout_result.checkout_result.consultar_de_nuevo' | t }}</app-button>
+            @if (payment?.checkoutUrl) {
+              <app-button variant="neutral" (click)="payAgain()"
+                >{{ 'checkout.checkout_result.checkout_result.ir_a_la_pasarela' | t }}</app-button>
+            }
+          </div>
+        }
+
+        @case ("expired") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.el_pago_se_cancelo' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+            {{ 'checkout.checkout_result.checkout_result.no_se_hizo_ningun_cobro_tu_carrito_sigue_intacto_para_q' | t }}
+          </p>
+          <div class="mt-6">
+            <app-button (click)="goToCheckout()">{{ 'checkout.checkout_result.checkout_result.volver_al_checkout' | t }}</app-button>
+          </div>
+        }
+
+        @case ("refunded") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.pedido_cancelado' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: rgba(44, 44, 44, 0.7)">
+            @if (payment?.state === "REFUNDED") {
+              {{ 'checkout.checkout_result.checkout_result.te_devolvimos_el_dinero_a_tu_tarjeta' | t }}
+            } @else if (payment?.state === "REFUND_FAILED") {
+              {{ 'checkout.checkout_result.checkout_result.no_pudimos_hacer_el_reembolso_automatico_contactanos_y_' | t }}
+            } @else {
+              {{ 'checkout.checkout_result.checkout_result.estamos_procesando_el_reembolso_a_tu_tarjeta' | t }}
+            }
+          </p>
+          <div class="mt-6">
+            <app-button (click)="goToOrders()">{{ 'checkout.checkout_result.checkout_result.ver_mis_pedidos' | t }}</app-button>
+          </div>
+        }
+
+        @case ("error") {
+          <h2 class="font-serif text-xl font-semibold text-charcoal">
+            {{ 'checkout.checkout_result.checkout_result.algo_salio_mal' | t }}
+          </h2>
+          <p class="text-[15px] mt-2" style="color: #8a2222">
+            {{ errorMessage | t }}
+          </p>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <app-button (click)="check()">{{ 'checkout.checkout_result.checkout_result.reintentar' | t }}</app-button>
+            <app-button variant="neutral" (click)="goToOrders()"
+              >{{ 'checkout.checkout_result.checkout_result.ver_mis_pedidos' | t }}</app-button
+            >
+          </div>
+        }
+      }
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

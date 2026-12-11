@@ -1,0 +1,67 @@
+<!-- Barra de navegación principal -->
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-cream font-sans text-charcoal">
+  <main class="pt-32 pb-28 max-w-5xl mx-auto px-6 md:px-8">
+    <!-- Botón para cancelar la edición y volver al perfil -->
+    <button
+      type="button"
+      (click)="cancel()"
+      class="inline-flex items-center gap-2 text-sm mb-8 cursor-pointer transition-opacity hover:opacity-70 relative tap-target"
+      style="color: rgba(44, 44, 44, 0.6)"
+    >
+      <svg aria-hidden="true" focusable="false"
+        class="w-4 h-4"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M15 19l-7-7 7-7"
+        />
+      </svg>
+      {{ 'account_edit.account_edit.volver_a_mi_cuenta' | t }}
+    </button>
+
+    <!-- Encabezado de la página de edición del perfil -->
+    <app-page-header
+      eyebrow="Mi cuenta"
+      title="{{ 'account_edit.account_edit.editar_perfil' | t }}"
+    ></app-page-header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- Resumen del perfil con los datos actuales del formulario -->
+      <app-profile-summary
+        class="lg:sticky lg:top-28"
+        [name]="form.value.name ?? ''"
+        [lastName]="form.value.lastName ?? ''"
+        [email]="form.value.email ?? ''"
+      ></app-profile-summary>
+
+      <!-- Formulario para editar los datos personales y gestionar la contraseña -->
+      <app-account-form
+        class="lg:col-span-2"
+        [form]="form"
+        [errorMessage]="errorMessage"
+        (save)="save()"
+        (cancel)="cancel()"
+        (changePassword)="passwordModalOpen = true"
+      ></app-account-form>
+    </div>
+  </main>
+</div>
+
+<!-- Pie de página -->
+<app-footer></app-footer>
+
+<!-- Muestra el modal de cambio de contraseña cuando está abierto y existe un cliente -->
+@if (passwordModalOpen && client) {
+  <app-change-password-modal
+    [userName]="client.name + ' ' + client.lastName"
+    [save]="savePassword"
+    (closed)="passwordModalOpen = false"
+  />
+}

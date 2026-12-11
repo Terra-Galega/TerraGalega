@@ -1,0 +1,102 @@
+.btn-terra {
+  background-color: #b2571f;
+  transition: background-color 0.2s;
+}
+
+.btn-terra:hover {
+  background-color: #8a2222;
+}
+
+// Fondo del carrito: un velo gris con difuminado moderado. Algo más oscuro que la página
+// para que el panel destaque, sin llegar a taparla.
+.cart-backdrop {
+  background-color: rgb(44 44 44 / .3);
+  backdrop-filter: blur(7px) saturate(110%);
+  -webkit-backdrop-filter: blur(7px) saturate(110%);
+  animation: cart-backdrop-in .22s ease-out both;
+}
+
+// Panel: entrada corta, sube un poco y crece desde el 96 %.
+.cart-panel {
+  animation: cart-panel-in .28s cubic-bezier(.2, .9, .3, 1.1) both;
+}
+
+@keyframes cart-backdrop-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cart-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-backdrop,
+  .cart-panel {
+    animation: none;
+  }
+}
+
+/* "− cantidad +" de cada línea del carrito. Botones de 44 px para pulsarlos con el dedo;
+   el círculo visible es más pequeño para no recargar la fila. */
+.cart-qty {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.15rem 0 0 -0.6rem;
+}
+
+.cart-qty__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  font-size: 1.05rem;
+  color: rgba(44, 44, 44, 0.72);
+  background: transparent;
+  transition: background-color 0.2s;
+}
+
+.cart-qty__btn:hover:not(:disabled) {
+  background-color: rgba(44, 44, 44, 0.06);
+}
+
+.cart-qty__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cart-qty__value {
+  min-width: 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #2c2c2c;
+}
+
+:host-context(html[data-theme='dark']) .cart-qty__btn {
+  color: rgba(245, 242, 235, 0.78);
+}
+
+:host-context(html[data-theme='dark']) .cart-qty__btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+:host-context(html[data-theme='dark']) .cart-qty__value {
+  color: #f5f2eb;
+}

@@ -1,0 +1,24 @@
+.link-footer {
+  color: rgba(245, 242, 235, 0.55);
+  transition: color 0.2s;
+}
+
+.link-footer:hover {
+  color: #d99a21;
+}
+
+// El <app-footer> debe ocupar todo el ancho, igual que una sección normal
+:host {
+  display: block;
+}
+
+// Fondo verde con una luz suave en el centro: un verde algo más claro que se va
+// apagando hacia los bordes hasta el verde de la paleta.
+footer {
+  background-color: #556141;
+  background-image: radial-gradient(ellipse 70% 85% at 50% 45%,
+      #6b7a52 0%,
+      #627049 35%,
+      #556141 75%);
+  color: #f5f2eb;
+}
