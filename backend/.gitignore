@@ -1,0 +1,5 @@
+mydatabase*.db
+testdb*.db
+.env
+application.
+desktop.ini
