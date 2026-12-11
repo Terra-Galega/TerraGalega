@@ -1,6 +1,6 @@
 # Terra Galega 🍽️
 
-**Terra Galega** es un restaurante de **comida gallega** ubicado en Bogotá. En los últimos años ha ganado gran popularidad y, aunque cuenta con una única sede, la cantidad de pedidos ha crecido año tras año.
+**Terra Galega** es un restaurante ficticio de **comida gallega** en Bogotá, planteado como caso de estudio: un negocio con una única sede cuya cantidad de pedidos ha crecido año tras año. El restaurante no existe, pero la plataforma se construyó y desplegó como un producto completo.
 
 Este repositorio contiene la plataforma digital del restaurante, desarrollada como proyecto del curso **Desarrollo Web** de la **Pontificia Universidad Javeriana**. Está compuesta por una aplicación web, una aplicación móvil Android, un backend con API REST y un asistente de atención por WhatsApp.
 
@@ -166,12 +166,30 @@ La web está disponible en **español, inglés y catalán**, con modo claro y os
 ```
 TerraGalega/
 ├── backend/      API REST en Spring Boot (demo/), con Dockerfile y docker-compose.yml
+│   └── demo/src/test/   Pruebas unitarias, de integración y E2E
 ├── frontend/     Aplicación web en Angular, con Dockerfile y nginx
 ├── mobile/       Aplicación Android en Kotlin para clientes, meseros y domiciliarios
 └── web-legacy/   Primera versión de la página en HTML, CSS y JavaScript
 ```
 
 Cada carpeta conserva el historial completo de commits de la rama de la que proviene. Las ramas originales (`backend`, `frontend`, `mobile-implementation` y demás) se mantienen en el repositorio como respaldo.
+
+## Pruebas
+
+Las pruebas del backend están en [`backend/demo/src/test`](backend/demo/src/test) y se ejecutan con JUnit 5 y Maven:
+
+| Tipo | Qué cubre | Herramientas |
+|------|-----------|--------------|
+| Unitarias | Servicios de pedidos y pagos, asistente y carrito de WhatsApp | JUnit 5, Mockito |
+| Integración | Repositorios y consultas, controladores y el flujo completo de pedidos con Spring | Spring Boot Test, H2 |
+| End-to-end | Crear un pedido y un producto desde el navegador (`e2e/`) | Selenium, WebDriverManager |
+
+```bash
+cd backend/demo
+./mvnw test
+```
+
+La app móvil tiene sus pruebas en `mobile/app/src/test` (unitarias) y `mobile/app/src/androidTest` (instrumentadas).
 
 ## Cómo ejecutarlo
 
